@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What time is it?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vriendelijk klaslokaal, kort en duidelijk voor bk1
+   IDEA: de schoolklok aan de muur naast een werkblad
+   PICTURE: een grote klok die echt tikt; bij elke opgave een klok
+   COLOUR and TYPE: schoolblauw, rode uurwijzer, geel accent; Lexend, LCD-cijfers
+   LAYOUT: blauwe kopband met stappen, dan kaarten in een raster, "Volgende" onderaan */
+:root{color-scheme:light;
+--bg:light-dark(#f3f5fb,#0f1320);--card:light-dark(#fff,#181d2d);--ink:light-dark(#151826,#eef1f8);--mute:light-dark(#596079,#a7afc6);--line:light-dark(#dde2ee,#2b3249);
+--blue:#1f4fd8;--tint:light-dark(#e8eeff,#1d2752);--red:#e23b3b;--yellow:#ffc93c;
+--ok:light-dark(#127a4b,#4fd18f);--okbg:light-dark(#e2f5ea,#12301f);--bad:light-dark(#c42b32,#ff7b80);--badbg:light-dark(#fdeaea,#3a171a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:28px;font-weight:800}h3{font-size:20px}
+p{margin:0 0 .8em}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}.narrow{max-width:720px}
+.top{background:var(--blue);color:#fff;padding:12px max(5vw,16px);position:sticky;top:0;z-index:5}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px}
+.logo svg{width:28px;height:28px}
+.home{color:#fff;font-weight:600;font-size:14px;text-decoration:none;padding:8px 0}.home:hover{text-decoration:underline}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav button{font:600 14px Lexend,sans-serif;border:0;border-radius:99px;padding:8px 14px;min-height:40px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
+.nav button.cur{background:var(--yellow);color:#1b1e2b}
+.nav button:disabled{opacity:.45;cursor:default}
+.btn{font:600 17px Lexend,sans-serif;border:0;border-radius:12px;padding:12px 22px;min-height:48px;background:var(--blue);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.yel{background:var(--yellow);color:#1b1e2b}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.hero{background:var(--blue);color:#fff;padding-top:8px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero-pic{text-align:center}
+.hero-pic svg{width:min(100%,380px);filter:drop-shadow(0 18px 30px rgba(0,0,30,.35))}
+.live{font-size:20px;font-weight:600;margin-top:12px;color:var(--yellow)}
+.hero p{font-size:17px;max-width:56ch}
+.hero label{display:block;font-weight:600;margin:18px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+input[type=text]{font:16px Lexend,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%}
+.hero input{max-width:280px;border-color:transparent}
+.plan{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.plan li{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:15px}
+.plan b{display:block;color:var(--yellow)}
+.kick{color:var(--mute);font-weight:600;margin-bottom:6px}
+.dots{display:flex;gap:6px;margin-bottom:18px}
+.dots span{width:28px;height:8px;border-radius:9px;background:var(--line)}
+.dots span.ok{background:var(--ok)}.dots span.cur{background:var(--blue)}
+.lesson{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;background:var(--card);border-radius:20px;padding:clamp(18px,3vw,36px);box-shadow:0 1px 0 var(--line),0 10px 30px rgba(20,30,80,.06)}
+.ltxt{font-size:17px}
+.ltxt ul{padding-left:1.2em;margin:0 0 .8em}.ltxt li{margin-bottom:6px}
+.ex{background:var(--tint);border-radius:10px;padding:8px 12px;font-weight:600}
+.warn{border-left:4px solid var(--yellow);padding-left:12px}
+.r{color:var(--red)}.b{color:light-dark(var(--blue),#8fb0ff)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 .8em}
+.chips span{background:var(--tint);border-radius:8px;padding:4px 10px;font-size:15px;white-space:nowrap}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.sw.pb{background:#c9d6ff}.sw.py{background:#ffe29a}
+.lq{text-align:center}
+.pic{display:flex;align-items:center;justify-content:center;min-height:180px}
+.pic svg{width:100%;max-width:180px;height:auto}
+.big .pic svg,.lq .pic svg{max-width:250px}
+.qq{font-weight:600;margin:12px 0 8px}
+.opts{display:grid;gap:8px;text-align:left}
+.opt{font:16px Lexend,sans-serif;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.fb{min-height:1.5em;font-weight:600;margin:10px 0 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.fb small{display:block;font-weight:400;color:var(--ink)}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-top:28px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:18px}
+.phead p{color:var(--mute);max-width:70ch;margin:0}
+.count{font-weight:800;font-size:18px;background:var(--card);border-radius:99px;padding:8px 16px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.grid.p3{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.q{background:var(--card);border-radius:18px;padding:16px;border:2px solid transparent;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 0 var(--line)}
+.q.isok{border-color:var(--ok)}.q.isbad{border-color:var(--bad)}
+.qn{width:34px;height:34px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:800}
+.isok .qn{background:var(--ok);color:#fff}.isbad .qn{background:var(--bad);color:#fff}
+.say{font-size:20px;font-weight:800;margin:0;text-align:center}
+.q form{display:flex;gap:8px}
+.q form .btn{padding:10px 14px;font-size:15px}
+.q .chk{width:100%}
+.fine{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.mini{font:600 14px Lexend,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer}
+.lcd{display:inline-flex;align-items:center;gap:4px;background:#1b1e2b;color:#ffd25a;font:56px/1 'Share Tech Mono',monospace;padding:18px 26px;border-radius:18px;box-shadow:inset 0 0 0 6px #2c3146,0 12px 24px rgba(0,0,30,.2);text-shadow:0 0 12px rgba(255,210,90,.45)}
+.lcd i{font-style:normal;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:.25}}
+.lcd.set{padding:8px 18px}
+.col{display:flex;flex-direction:column;align-items:center;touch-action:none}
+.col .v{cursor:ns-resize;user-select:none;min-width:1.2em;text-align:center}
+.ar{background:none;border:0;color:#ffd25a;font-size:20px;width:56px;height:44px;cursor:pointer;border-radius:8px}
+.ar:hover{background:rgba(255,255,255,.08)}
+svg.clk{touch-action:none;user-select:none}
+.clk .num{font:600 15px Lexend,sans-serif;fill:#1b1e2b}
+.clk g.hand{transform-origin:100px 100px;transform-box:view-box}
+.clk g.anim{transition:transform .8s ease}
+.hit{cursor:grab;pointer-events:stroke}
+.grade{display:flex;gap:20px;align-items:flex-start;background:var(--card);border-radius:18px;padding:20px;flex:1 1 420px;border-left:8px solid var(--ok)}
+.grade.fail{border-left-color:var(--bad)}
+.mark{font-size:52px;font-weight:800;line-height:1;color:var(--ok)}
+.fail .mark{color:var(--bad)}
+.grade ul{margin:4px 0 0;padding-left:1.2em}.grade li{margin-bottom:4px}
+.wait{color:var(--mute);font-weight:600;margin:0}
+.res{background:var(--card);border-radius:18px;padding:8px 20px;margin:18px 0}
+.rrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
+.rrow b{font-size:26px}.rrow.tot{border:0}.rrow.tot b{color:var(--blue);font-size:34px}
+@media(max-width:760px){.hero .wrap,.lesson{grid-template-columns:minmax(0,1fr)}.hero-pic{order:-1}.hero-pic svg{width:min(100%,280px)}.plan{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.clk g.anim{transition:none}.lcd i{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><div class="logo"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#fff"/><path d="M14 14V6M14 14l5 3" stroke="#1f4fd8" stroke-width="3" stroke-linecap="round"/></svg>What time is it?</div><a class="home" href="../">← Alle oefeningen</a><nav class="nav" id="nav"></nav></div></header>
+<main id="app"></main>
+<script>
+{
+const NUM=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const W5={5:'five',10:'ten',20:'twenty',25:'twenty-five'};
+const nh=h=>h%12+1, ph=h=>(h+10)%12+1;
+const cat=m=>m===0?'oclock':m===15?'qp':m===30?'half':m===45?'qt':m<30?'past':'to';
+function eng(h,m){
+  if(m===0)return NUM[h]+" o'clock";
+  if(m===15)return 'a quarter past '+NUM[h];
+  if(m===30)return 'half past '+NUM[h];
+  if(m===45)return 'a quarter to '+NUM[nh(h)];
+  if(m<30)return W5[m]+' past '+NUM[h];
+  return W5[60-m]+' to '+NUM[nh(h)];
+}
+const say=(h,m)=>"It's "+eng(h,m)+'.';
+const pad=m=>String(m).padStart(2,'0');
+const dig=(h,m)=>h+':'+pad(m);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const TIP={
+  oclock:"Grote wijzer op de 12 = o'clock. Het uur lees je af bij de kleine wijzer.",
+  half:"Half past = een half uur ná het uur. Half vijf (4:30) = half past four!",
+  qp:"A quarter past = kwart over. De grote wijzer staat op de 3.",
+  qt:"A quarter to = kwart voor. Noem het uur dat eraan komt.",
+  past:"Grote wijzer rechts = past (over). Tel in stappen van 5 vanaf de 12.",
+  to:"Grote wijzer links = to (voor). Tel terug naar de 12 en noem het volgende uur."};
+const CN={oclock:"o'clock (hele uren)",half:'half past',qp:'a quarter past',qt:'a quarter to',past:'minuten past (over)',to:'minuten to (voor)'};
+
+/* ---------- klokken ---------- */
+const FACE=(()=>{let t='';
+  for(let i=0;i<60;i++){const big=i%5===0,a=i*Math.PI/30,r1=big?79:84,r2=89;
+    t+=`<line x1="${(100+r1*Math.sin(a)).toFixed(1)}" y1="${(100-r1*Math.cos(a)).toFixed(1)}" x2="${(100+r2*Math.sin(a)).toFixed(1)}" y2="${(100-r2*Math.cos(a)).toFixed(1)}" stroke="#1b1e2b" stroke-width="${big?3:1.2}" stroke-linecap="round"/>`}
+  for(let n=1;n<=12;n++){const a=n*Math.PI/6;t+=`<text class="num" x="${(100+66*Math.sin(a)).toFixed(1)}" y="${(100-66*Math.cos(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${n}</text>`}
+  return t})();
+const PT='<path d="M100 100V9A91 91 0 0 1 100 191Z" fill="#c9d6ff"/><path d="M100 100V191A91 91 0 0 1 100 9Z" fill="#ffe29a"/>';
+function clock(h,m,drag,pt){
+  return `<svg class="clk" viewBox="0 0 200 200" role="img" aria-label="Analoge klok">
+<circle cx="100" cy="100" r="97" fill="#1b1e2b"/><circle cx="100" cy="100" r="91" fill="#fff"/>${pt?PT:''}${FACE}
+<g class="hand mh" style="transform:rotate(${m*6}deg)"><line x1="100" y1="114" x2="100" y2="22" stroke="#1f4fd8" stroke-width="5" stroke-linecap="round"/>${drag?'<line class="hit" data-h="m" x1="100" y1="100" x2="100" y2="14" stroke="transparent" stroke-width="26"/>':''}</g>
+<g class="hand hh" style="transform:rotate(${(h%12)*30+m*.5}deg)"><line x1="100" y1="110" x2="100" y2="50" stroke="#e23b3b" stroke-width="9" stroke-linecap="round"/>${drag?'<line class="hit" data-h="h" x1="100" y1="100" x2="100" y2="46" stroke="transparent" stroke-width="30"/>':''}</g>
+<circle cx="100" cy="100" r="6" fill="#1b1e2b"/></svg>`}
+function setAng(svg,ha,ma,anim){
+  const H=svg.querySelector('.hh'),M=svg.querySelector('.mh');
+  H.classList.toggle('anim',!!anim);M.classList.toggle('anim',!!anim);
+  H.style.transform=`rotate(${ha}deg)`;M.style.transform=`rotate(${ma}deg)`}
+const setHands=(svg,h,m,anim)=>setAng(svg,(h%12)*30+m*.5,m*6,anim);
+const digital=(h,m)=>`<div class="lcd" role="img" aria-label="Digitale klok ${dig(h,m)}"><span>${h}</span><i>:</i><span>${pad(m)}</span></div>`;
+
+/* ---------- uitleg ---------- */
+const STEPS=[
+ {t:'Twee wijzers',h:3,m:0,x:`<p>Een klok heeft twee wijzers. De <b class="r">kleine rode wijzer</b> wijst het <b>uur</b> aan. De <b class="b">grote blauwe wijzer</b> wijst de <b>minuten</b> aan.</p><p>Staat de grote wijzer op de 12? Dan is het een heel uur. In het Engels zeg je dan <b>o'clock</b>.</p><p>Je begint je zin altijd met <b>It is</b>, of kort: <b>It's</b>.</p><p class="ex">7:00 → It's seven o'clock.</p>`,
+  o:[["It's twelve o'clock.",0,'Je kijkt naar de grote wijzer. Het uur lees je af bij de kleine, rode wijzer.'],["It's three o'clock.",1,'Goed! De kleine wijzer staat op de 3, de grote op de 12.'],["It's a quarter past twelve.",0,'Je hebt de wijzers omgedraaid. Klein = uur, groot = minuten.']]},
+ {t:'Half past',h:4,m:30,x:`<p>Staat de grote wijzer op de 6, dan is er een half uur voorbij. Je zegt <b>half past</b> + het uur dat al <b>geweest</b> is.</p><p class="warn"><b>Let op!</b> In het Nederlands zeg je ‘half vijf’. In het Engels is dat <b>half past four</b>: een half uur ná vier.</p><p class="ex">2:30 → It's half past two.</p>`,
+  o:[["It's half past five.",0,'Dat is de Nederlandse valkuil! Half vijf is in het Engels half past four.'],["It's four o'clock.",0,'De grote wijzer staat op de 6, niet op de 12. Het is dus half.'],["It's half past four.",1,'Precies! Een half uur ná vier.']]},
+ {t:'A quarter past',h:7,m:15,x:`<p>Een kwartier is 15 minuten. In het Engels: <b>a quarter</b>.</p><p>Staat de grote wijzer op de 3? Dan is het <b>kwart over</b>: <b>a quarter past</b>. Over = <b>past</b>.</p><p class="ex">10:15 → It's a quarter past ten.</p>`,
+  o:[["It's a quarter past seven.",1,'Goed! Kwart over zeven.'],["It's a quarter to seven.",0,'To betekent vóór. De grote wijzer staat rechts, op de 3: dat is past (over).'],["It's a quarter past three.",0,'Op de 3 staat de grote wijzer. Het uur zie je aan de kleine wijzer: de 7.']]},
+ {t:'A quarter to',h:8,m:45,x:`<p>Staat de grote wijzer op de 9? Dan is het <b>kwart voor</b> het volgende uur: <b>a quarter to</b>. Voor = <b>to</b>.</p><p>Je noemt dus het uur dat eraan <b>komt</b>. De kleine wijzer staat dan bijna op dat uur.</p><p class="ex">1:45 → It's a quarter to two.</p>`,
+  o:[["It's a quarter to eight.",0,'Bij to noem je het uur dat eraan komt. Het is bijna negen.'],["It's a quarter past eight.",0,'De grote wijzer staat links, op de 9. Links is to (voor).'],["It's a quarter to nine.",1,'Top! Kwart voor negen.']]},
+ {t:'Past: minuten over',h:2,m:10,pt:1,x:`<p>De klok heeft twee kanten:</p><p><span class="sw pb"></span><b>Rechterkant = past</b> (over)<br><span class="sw py"></span><b>Linkerkant = to</b> (voor)</p><p>Tel bij de grote wijzer in stappen van 5:</p><div class="chips"><span>1 → five</span><span>2 → ten</span><span>3 → a quarter</span><span>4 → twenty</span><span>5 → twenty-five</span><span>6 → half</span></div><p class="ex">3:20 → It's twenty past three.</p>`,
+  o:[["It's ten to two.",0,'De grote wijzer staat rechts. Rechts is past.'],["It's ten past two.",1,'Goed! Tien over twee.'],["It's two past ten.",0,'Eerst de minuten, dan het uur. De grote wijzer op de 2 = ten (2 × 5).']]},
+ {t:'To: minuten voor',h:5,m:40,pt:1,x:`<p>Staat de grote wijzer aan de <b>linkerkant</b>? Tel dan <b>terug</b> naar de 12. Zoveel minuten is het nog tot het volgende uur.</p><div class="chips"><span>11 → five to</span><span>10 → ten to</span><span>9 → a quarter to</span><span>8 → twenty to</span><span>7 → twenty-five to</span></div><p>In het Engels zeg je dus bijna nooit <i>forty</i> of <i>fifty</i>.</p><p class="ex">7:50 → It's ten to eight.</p>`,
+  o:[["It's forty past five.",0,'Na half tel je terug naar de 12: nog 20 minuten tot zes.'],["It's twenty to five.",0,'Bij to noem je het volgende uur: six.'],["It's twenty to six.",1,'Uitstekend! Twintig voor zes.']]},
+ {t:'Digitale klok: past',h:6,m:25,d:1,x:`<p>Op een digitale klok staat het uur vóór de dubbele punt en staan de minuten erachter.</p><p>Minuten <b>tot en met 30</b>? Gebruik <b>past</b> + het uur.</p><p class="ex">9:20 → It's twenty past nine.</p>`,
+  o:[["It's twenty-five to six.",0,'25 is minder dan 30, dus het is past (over).'],["It's twenty-five past six.",1,'Goed! Vijfentwintig over zes.'],["It's six past twenty-five.",0,'Eerst de minuten, dan het uur.']]},
+ {t:'Digitale klok: to',h:11,m:35,d:1,x:`<p>Minuten <b>boven de 30</b>? Reken uit hoeveel minuten het nog is tot het volgende uur: <b>60 − de minuten</b>. Dan zeg je <b>to</b> + het volgende uur.</p><p class="ex">3:50 → 60 − 50 = 10 → It's ten to four.</p>`,
+  o:[["It's twenty-five to twelve.",1,'Precies! 60 − 35 = 25, en het volgende uur is twelve.'],["It's thirty-five past eleven.",0,'Boven de 30 gebruik je to: 60 − 35 = 25 minuten tot twaalf.'],["It's twenty-five to eleven.",0,'Bij to noem je het volgende uur: twelve.']]},
+ {t:'Zelf schrijven',h:9,m:50,q:'Welke zin is goed geschreven?',x:`<p>In deel 2 typ je de tijd zelf. Let op:</p><ul><li>Begin met <b>It is</b> of <b>It's</b> (met apostrof).</li><li>Schrijf de getallen in woorden: <b>twenty-five</b>, niet 25.</li><li><b>minutes</b> mag erbij: <i>It's ten minutes to ten</i> en <i>It's ten to ten</i> zijn allebei goed.</li><li>Bij <b>a quarter</b>, <b>half</b> en <b>o'clock</b> zet je géén minutes.</li></ul>`,
+  o:[["Its ten to ten.",0,"It's schrijf je met een apostrof: It's = It is."],["It's ten minutes to ten.",1,'Goed! Met of zonder minutes is allebei goed.'],["It's 9:50.",0,'Schrijf de tijd in woorden.']]}];
+
+/* ---------- opgaven ---------- */
+const MINS={oclock:[0],qp:[15],half:[30],qt:[45],past:[5,10,20,25],to:[35,40,50,55]};
+const DIST=['oclock','oclock','half','half','half','qp','qp','qt','qt','past','past','past','to','to','to'];
+function distract(h,m){
+  const n=nh(h),p=ph(h),c=cat(m),x=60-m;let l;
+  if(c==='oclock')l=[[12,(h*5)%60],[n,0],[h,30]];
+  else if(c==='qp')l=[[p,45],[h,45],[n,15]];
+  else if(c==='half')l=[[n,30],[p,30],[h,0]];
+  else if(c==='qt')l=[[h,15],[p,45],[n,15]];
+  else if(c==='past')l=[[p,x],[h,x],[n,m]];
+  else l=[[h,x],[n,x],[p,m]];
+  const out=[],seen=new Set([say(h,m)]);
+  for(const [a,b] of l){const s=say(a,b);if(!seen.has(s)){seen.add(s);out.push({h:a,m:b,t:s})}if(out.length===2)break}
+  return out}
+function makePart(p){
+  const seen=new Set(),cats=shuffle([...DIST]);
+  const flags=p===3?cats.map((_,i)=>i>=10):shuffle(cats.map((_,i)=>i<7));
+  return cats.map((c,i)=>{let h,m;do{h=1+(Math.random()*12|0);const ms=MINS[c];m=ms[Math.random()*ms.length|0]}while(seen.has(h+':'+m));seen.add(h+':'+m);
+    const it={h,m,c,d:flags[i],done:false,ok:false,uh:12,um:0,fb:''};
+    if(p===1)it.opts=shuffle([{h,m,t:say(h,m)},...distract(h,m)]);
+    return it})}
+let S={name:''};
+function reset(keep){S={name:S.name,page:keep?2:0,reached:keep?Math.max(S.reached,2):0,step:keep?S.step:0,steps:keep?S.steps:STEPS.map(()=>[]),parts:[makePart(1),makePart(2),makePart(3)]}}
+reset(false);
+
+function whyWrong(h,m,uh,um){
+  const c=cat(m);
+  if(c==='half'&&uh===nh(h)&&um===30)return 'Pas op voor de Nederlandse valkuil: half vijf (4:30) is in het Engels half past four.';
+  if(um===m&&uh!==h){
+    if((c==='to'||c==='qt')&&uh===ph(h))return 'Bij to noem je het uur dat eraan komt, niet het uur dat geweest is.';
+    if((c==='to'||c==='qt')&&uh===nh(h))return 'Bij to is het nog niet zo laat: de kleine wijzer staat nog vóór het genoemde uur.';
+    return 'De minuten kloppen, maar het uur niet. Kijk goed naar de kleine (rode) wijzer.'}
+  if(m===0&&uh===12&&um===(h*5)%60)return 'Je hebt de wijzers omgewisseld. Klein = uur, groot = minuten.';
+  if(m%30!==0&&um===60-m)return 'Je haalt past en to door elkaar. Past = over (rechterkant), to = voor (linkerkant).';
+  return TIP[c]}
+
+/* deel 2: getypte zin nakijken */
+const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,]+/g,' ').replace(/-/g,' ').replace(/\btwentyfive\b/g,'twenty five').replace(/\s+/g,' ').trim();
+function accepted(h,m){
+  const H=NUM[h],N=NUM[nh(h)],c=cat(m),w=x=>W5[x].replace('-',' ');
+  if(c==='oclock')return[H+" o'clock"];
+  if(c==='qp')return['a quarter past '+H,'quarter past '+H];
+  if(c==='half')return['half past '+H];
+  if(c==='qt')return['a quarter to '+N,'quarter to '+N];
+  if(c==='past')return[w(m)+' past '+H,w(m)+' minutes past '+H];
+  return[w(60-m)+' to '+N,w(60-m)+' minutes to '+N]}
+function checkTyped(raw,h,m){
+  const s=norm(raw),acc=accepted(h,m),c=cat(m);
+  let body=null;
+  if(s.startsWith("it's "))body=s.slice(5);else if(s.startsWith('it is '))body=s.slice(6);
+  if(body===null){
+    const rest=s.replace(/^(its|it s|it|is)\s+/,'');
+    if(acc.includes(rest))return{ok:false,pre:true,msg:"De tijd klopt, maar begin je zin met It is of It's (met apostrof)."};
+    return{ok:false,pre:true,msg:"Begin je zin met It is of It's."}}
+  if(acc.includes(body))return{ok:true};
+  let msg=TIP[c];
+  if(/\d/.test(body))msg='Schrijf de tijd in woorden, niet in cijfers.';
+  else if(/o ?clock|oclock/.test(body)&&!body.includes("o'clock"))msg="Schrijf o'clock met een apostrof.";
+  else if(/(quarter|half) minutes|minutes (past|to) (a )?(quarter|half)/.test(body))msg='Bij a quarter en half zet je geen minutes.';
+  else if(/fifteen|thirty|forty|fourty|fifty|forty five/.test(body))msg='Gebruik a quarter of half, of tel terug naar de 12 met to.';
+  else if(c==='half'&&body==='half past '+NUM[nh(h)])msg='Nederlandse valkuil: half vijf (4:30) is half past four.';
+  else if((c==='to'||c==='qt')&&/\bpast\b/.test(body))msg='Na half gebruik je to + het volgende uur.';
+  else if((c==='past'||c==='qp')&&/\bto\b/.test(body))msg='Vóór half gebruik je past + het uur.';
+  else if((c==='to'||c==='qt')&&body.endsWith(' '+NUM[h]))msg='Bij to noem je het volgende uur.';
+  else if(/minute\b|minuts|minits/.test(body))msg='Schrijf minutes goed (met -s), of laat het weg.';
+  return{ok:false,msg}}
+
+/* ---------- cijfers ---------- */
+const grade=sc=>Math.round((1+9*sc/15)*10)/10;
+const fmt=g=>g.toFixed(1).replace('.',',');
+const verdict=g=>g>=9?'Uitstekend!':g>=7.5?'Goed gedaan!':g>=5.5?'Voldoende, je bent op de goede weg.':'Nog niet voldoende. Lees de uitleg nog eens en probeer het opnieuw.';
+function gradeBox(p){
+  const items=S.parts[p-1],sc=items.filter(x=>x.ok).length,g=grade(sc),weak={};
+  items.forEach(x=>{if(!x.ok)weak[x.c]=(weak[x.c]||0)+1});
+  const w=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const pre=p===2?items.filter(x=>x.pre).length:0;
+  return `<div class="grade ${g>=5.5?'':'fail'}"><div class="mark">${fmt(g)}</div><div><h3>${verdict(g)}</h3><p>Je had ${sc} van de 15 goed.</p>
+${pre?`<p><b>Let op:</b> ${pre}× begon je zin niet met It is of It's.</p>`:''}
+${w.length?`<p>Oefen nog even met:</p><ul>${w.map(([c,n])=>`<li><b>${CN[c]}</b> (${n}× fout): ${TIP[c]}</li>`).join('')}</ul>`:'<p>Alles goed! Dit onderdeel beheers je helemaal.</p>'}</div></div>`}
+
+/* ---------- pagina's ---------- */
+const app=document.getElementById('app'),navEl=document.getElementById('nav');
+const PAGES=['Start','Uitleg','Deel 1','Deel 2','Deel 3','Cijfers'];
+function render(){
+  navEl.innerHTML=PAGES.map((t,i)=>`<button data-go="${i}" class="${i===S.page?'cur':''}" ${i>S.reached?'disabled':''}>${t}</button>`).join('');
+  app.innerHTML=[start,uitleg,()=>part(1),()=>part(2),()=>part(3),result][S.page]();
+  if(S.page===0)tick()}
+function go(p){S.page=p;S.reached=Math.max(S.reached,p);render();window.scrollTo(0,0)}
+
+function start(){
+  return `<section class="band hero"><div class="wrap"><div><h1>What time is it?</h1>
+<p>Leer klokkijken in het Engels. Eerst een uitleg in kleine stapjes, daarna drie onderdelen van 15 opgaven. Voor elk onderdeel krijg je een cijfer.</p>
+<label for="nm">Je naam</label><div class="row"><input type="text" id="nm" autocomplete="off" value="${esc(S.name)}" placeholder="Voornaam"><button class="btn yel" data-go="1">Start de uitleg</button></div>
+<ol class="plan"><li><b>Uitleg</b>9 stapjes met vragen</li><li><b>Deel 1</b>Kies de goede tijd</li><li><b>Deel 2</b>Typ de tijd</li><li><b>Deel 3</b>Zet de klok goed</li></ol></div>
+<div class="hero-pic" id="live">${clock(12,0)}<p class="live" id="livesay"></p></div></div></section>`}
+function tick(){
+  const box=document.getElementById('live');if(!box)return;
+  const d=new Date(),h=d.getHours()%12||12,m=d.getMinutes(),s=d.getSeconds();
+  setAng(box.querySelector('svg'),(h%12)*30+m*.5,m*6+s*.1);
+  const r=Math.round((d.getHours()*60+m)/5)*5%1440,rh=Math.floor(r/60)%12||12;
+  document.getElementById('livesay').textContent='Nu: '+(m%5===0?"It's ":"It's about ")+eng(rh,r%60)+'.'}
+setInterval(tick,1000);
+
+function uitleg(){
+  const st=STEPS[S.step],tried=S.steps[S.step],done=tried.some(i=>st.o[i][1]),last=tried[tried.length-1];
+  const fb=last==null?'':`<p class="fb ${st.o[last][1]?'ok':'bad'}">${st.o[last][1]?'✓ ':'✗ '}${st.o[last][2]}</p>`;
+  return `<section class="band"><div class="wrap"><p class="kick">Uitleg · stap ${S.step+1} van ${STEPS.length}</p>
+<div class="dots">${STEPS.map((s,i)=>`<span class="${i===S.step?'cur':S.steps[i].some(k=>s.o[k][1])?'ok':''}"></span>`).join('')}</div>
+<article class="lesson"><div class="ltxt"><h2>${st.t}</h2>${st.x}</div>
+<div class="lq"><div class="pic">${st.d?digital(st.h,st.m):clock(st.h,st.m,false,st.pt)}</div><p class="qq">${st.q||'Hoe laat is het op deze klok?'}</p>
+<div class="opts">${st.o.map((o,i)=>`<button class="opt ${tried.includes(i)?(o[1]?'ok':'bad'):''} ${done&&o[1]?'ok':''}" data-s="${i}" ${done||tried.includes(i)?'disabled':''}>${esc(o[0])}</button>`).join('')}</div>${fb}</div></article>
+<div class="foot"><button class="btn ghost" id="prev" ${S.step?'':'disabled'}>Vorige stap</button><button class="btn" id="nexts" ${done?'':'disabled'}>${S.step<STEPS.length-1?'Volgende stap':'Naar deel 1'}</button></div></div></section>`}
+
+const INTRO={1:['Deel 1 · Kies de goede tijd','Kijk naar de klok en kies de goede Engelse zin. Je hebt één kans per opgave.'],
+ 2:['Deel 2 · Typ de tijd',"Typ de tijd als Engelse zin, bijvoorbeeld It's twenty past six. Begin met It is of It's. Druk op Enter of op Controleer."],
+ 3:['Deel 3 · Zet de klok goed','Sleep de wijzers: rood is het uur, blauw zijn de minuten. Bij de digitale klok sleep je de cijfers omhoog of omlaag, of tik je op de pijltjes. Klik daarna op Controleer.']};
+function part(p){
+  return `<section class="band"><div class="wrap"><div class="phead"><div><h2>${INTRO[p][0]}</h2><p>${INTRO[p][1]}</p></div><div class="count" id="count">${countTxt(p)}</div></div>
+<div class="grid ${p===3?'p3':''}">${S.parts[p-1].map((_,i)=>card(p,i)).join('')}</div>
+<div class="foot" id="foot">${footer(p)}</div></div></section>`}
+const countTxt=p=>{const it=S.parts[p-1];return `${it.filter(x=>x.done).length}/15 · ${it.filter(x=>x.ok).length} goed`};
+function footer(p){
+  const all=S.parts[p-1].every(x=>x.done),left=S.parts[p-1].filter(x=>!x.done).length;
+  return `${all?gradeBox(p):`<p class="wait">Nog ${left} ${left===1?'opgave':'opgaven'} te gaan.</p>`}<button class="btn" data-go="${p+2}" ${all?'':'disabled'}>Volgende</button>`}
+function card(p,i){
+  const it=S.parts[p-1][i],st=it.done?(it.ok?'isok':'isbad'):'';
+  const fb=it.done?`<p class="fb ${it.ok?'ok':'bad'}">${it.ok?'✓ Goed!':'✗ '+esc(it.fb)}${it.ok?'':`<small>Goed antwoord: ${say(it.h,it.m)}</small>`}</p>`:'';
+  let body='';
+  if(p===1)body=`<div class="pic">${it.d?digital(it.h,it.m):clock(it.h,it.m)}</div><div class="opts">${it.opts.map((o,k)=>{
+      const cls=it.done?(o.h===it.h&&o.m===it.m?'ok':k===it.pick?'bad':''):'';return `<button class="opt ${cls}" data-o="${k}" ${it.done?'disabled':''}>${esc(o.t)}</button>`}).join('')}</div>`;
+  if(p===2)body=`<div class="pic">${it.d?digital(it.h,it.m):clock(it.h,it.m)}</div><form><input type="text" aria-label="Jouw antwoord bij opgave ${i+1}" placeholder="It's …" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(it.ans||'')}" ${it.done?'disabled':''}>${it.done?'':'<button class="btn">Controleer</button>'}</form>`;
+  if(p===3){
+    const h=it.done?it.h:it.uh,m=it.done?it.m:it.um;
+    const col=(k,v)=>`<div class="col" data-k="${k}">${it.done?'':`<button class="ar" data-k="${k}" data-d="1" aria-label="${k==='h'?'uur':'minuten'} omhoog">▲</button>`}<span class="v">${v}</span>${it.done?'':`<button class="ar" data-k="${k}" data-d="-1" aria-label="${k==='h'?'uur':'minuten'} omlaag">▼</button>`}</div>`;
+    body=`<p class="say">${say(it.h,it.m)}</p><div class="pic">${it.d?`<div class="lcd set">${col('h',h)}<i>:</i>${col('m',pad(m))}</div>`:clock(h,m,!it.done)}</div>
+${it.done?'':`${it.d?'':`<div class="fine"><button class="mini" data-k="h" data-d="-1">− uur</button><button class="mini" data-k="h" data-d="1">+ uur</button><button class="mini" data-k="m" data-d="-1">− 5 min</button><button class="mini" data-k="m" data-d="1">+ 5 min</button></div>`}<button class="btn chk">Controleer</button>`}`}
+  return `<article class="q ${st}" id="q${p}-${i}" data-p="${p}" data-i="${i}"><div class="qn">${it.done?(it.ok?'✓':'✗'):i+1}</div>${body}${fb}</article>`}
+function upd(p,i){document.getElementById(`q${p}-${i}`).outerHTML=card(p,i);document.getElementById('foot').innerHTML=footer(p);document.getElementById('count').textContent=countTxt(p)}
+
+function result(){
+  const gs=[1,2,3].map(p=>{const it=S.parts[p-1];return it.every(x=>x.done)?grade(it.filter(x=>x.ok).length):null});
+  const v=gs.filter(g=>g!=null),avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null;
+  const d=new Date();
+  return `<section class="band"><div class="wrap narrow"><h1>Goed gewerkt${S.name?', '+esc(S.name):''}!</h1><p>Laat dit scherm aan je docent zien. Gemaakt op ${d.toLocaleDateString('nl-NL')} om ${d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}.</p>
+<div class="res">${['Kies de goede tijd','Typ de tijd','Zet de klok goed'].map((t,i)=>`<div class="rrow"><span>Deel ${i+1} · ${t}</span><b>${gs[i]!=null?fmt(gs[i]):'–'}</b></div>`).join('')}
+<div class="rrow tot"><span>Gemiddeld</span><b>${avg!=null?fmt(avg):'–'}</b></div></div>
+<p><b>${avg!=null?verdict(avg):''}</b></p>
+<div class="foot"><button class="btn ghost" data-go="1">Uitleg nog eens</button><button class="btn" id="again">Opnieuw met nieuwe opgaven</button></div></div></section>`}
+
+/* ---------- deel 3: instellen ---------- */
+function bump(it,k,steps){
+  if(k==='h'){it.uh=((it.uh-1+steps)%12+12)%12+1;return}
+  let t=it.um+steps*5;
+  if(it.d)t=(t%60+60)%60;
+  else{while(t>=60){t-=60;it.uh=it.uh%12+1}while(t<0){t+=60;it.uh=ph(it.uh)}}
+  it.um=t}
+function showSet(cardEl,it){
+  if(it.d){const v=cardEl.querySelectorAll('.v');v[0].textContent=it.uh;v[1].textContent=pad(it.um)}
+  else setHands(cardEl.querySelector('svg'),it.uh,it.um)}
+
+/* ---------- events ---------- */
+navEl.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b&&!b.disabled)go(+b.dataset.go)});
+app.addEventListener('input',e=>{if(e.target.id==='nm')S.name=e.target.value.trim()});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.go)return go(+b.dataset.go);
+  if(b.id==='again'){reset(true);return go(2)}
+  if(b.dataset.s!=null){S.steps[S.step].push(+b.dataset.s);return render()}
+  if(b.id==='prev'){S.step--;render();return window.scrollTo(0,0)}
+  if(b.id==='nexts'){if(S.step<STEPS.length-1){S.step++;render();window.scrollTo(0,0)}else go(2);return}
+  const c=b.closest('.q');if(!c)return;
+  const p=+c.dataset.p,i=+c.dataset.i,it=S.parts[p-1][i];if(it.done)return;
+  if(b.dataset.o!=null){const o=it.opts[+b.dataset.o];it.pick=+b.dataset.o;it.done=true;it.ok=o.h===it.h&&o.m===it.m;if(!it.ok)it.fb=whyWrong(it.h,it.m,o.h,o.m);upd(p,i);return}
+  if(b.dataset.k){bump(it,b.dataset.k,+b.dataset.d);showSet(c,it);return}
+  if(b.classList.contains('chk')){
+    it.done=true;it.ok=it.uh===it.h&&it.um===it.m;
+    if(!it.ok)it.fb=`Jij zette ${it.d?'':'de klok op '}${dig(it.uh,it.um)} (${eng(it.uh,it.um)}). `+whyWrong(it.h,it.m,it.uh,it.um);
+    upd(p,i);
+    if(!it.ok&&!it.d){const svg=document.querySelector(`#q3-${i} svg`);setHands(svg,it.uh,it.um);svg.getBoundingClientRect();requestAnimationFrame(()=>setHands(svg,it.h,it.m,true))}
+  }});
+app.addEventListener('submit',e=>{
+  e.preventDefault();const c=e.target.closest('.q');if(!c)return;
+  const i=+c.dataset.i,it=S.parts[1][i],val=c.querySelector('input').value;
+  if(!val.trim()){c.querySelector('input').focus();return}
+  const r=checkTyped(val,it.h,it.m);
+  it.ans=val;it.done=true;it.ok=r.ok;it.fb=r.msg||'';it.pre=!!r.pre;upd(2,i);
+  const nx=S.parts[1].findIndex((x,k)=>k>i&&!x.done);if(nx>=0)document.querySelector(`#q2-${nx} input`).focus()});
+let drag=null;
+app.addEventListener('pointerdown',e=>{
+  const hit=e.target.closest('.hit'),v=e.target.closest('.col .v');if(!hit&&!v)return;
+  const c=e.target.closest('.q'),it=S.parts[2][+c.dataset.i];if(it.done)return;
+  e.preventDefault();
+  if(hit){const svg=hit.closest('svg');drag={a:1,svg,c,it,k:hit.dataset.h};svg.setPointerCapture(e.pointerId)}
+  else{drag={a:0,c,it,k:v.parentNode.dataset.k,y:e.clientY};v.setPointerCapture(e.pointerId)}});
+app.addEventListener('pointermove',e=>{
+  if(!drag)return;const it=drag.it;
+  if(drag.a){const r=drag.svg.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    const a=(Math.atan2(x,-y)*180/Math.PI+360)%360;
+    if(drag.k==='m')it.um=Math.round(a/30)*5%60;
+    else{const hh=((Math.round((a-it.um*.5)/30)%12)+12)%12;it.uh=hh||12}
+    setHands(drag.svg,it.uh,it.um)}
+  else{const steps=Math.trunc((drag.y-e.clientY)/22);if(steps){bump(it,drag.k,steps);drag.y-=steps*22;showSet(drag.c,it)}}});
+const stop=()=>{drag=null};
+app.addEventListener('pointerup',stop);app.addEventListener('pointercancel',stop);
+
+render();
+}
+</script>
+</body>
+</html>

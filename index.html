@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vriendelijk klaslokaal, kort en duidelijk
+   IDEA: het prikbord in het lokaal met een kaartje per oefening
+   PICTURE: grote kaarten met een eigen tekening per oefening
+   COLOUR and TYPE: schoolblauw, geel accent, wit; Lexend
+   LAYOUT: blauwe kop, daaronder een raster met oefenkaarten */
+:root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--ink:#151826;--mute:#596079;--blue:#1f4fd8;--yellow:#ffc93c;--line:#dde2ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.head{background:var(--blue);color:#fff;padding:clamp(32px,6vw,72px) max(5vw,16px) clamp(56px,8vw,96px)}
+.in{max-width:1100px;margin:auto}
+.tag{display:inline-block;background:var(--yellow);color:#1b1e2b;font-weight:600;border-radius:99px;padding:4px 14px;margin-bottom:14px}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800;line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.head p{font-size:18px;max-width:52ch;margin:0;opacity:.92}
+main{padding:0 max(5vw,16px) 56px;margin-top:clamp(-56px,-6vw,-36px)}
+.grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;background:var(--card);border-radius:20px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 1px 0 var(--line),0 14px 30px rgba(20,30,80,.08);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.pic{background:#e8eeff;display:grid;place-items:center;padding:22px}
+.pic svg{width:150px;height:150px}
+.body{padding:18px 20px 22px}
+.body h2{font-size:22px;margin:0 0 4px}
+.body p{margin:0 0 12px;color:var(--mute)}
+.go{font-weight:600;color:var(--blue)}
+.note{max-width:1100px;margin:22px auto 0;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header class="head"><div class="in">
+<span class="tag">Engels · bk1</span>
+<h1>English practice</h1>
+<p>Kies een oefening. Lees eerst de uitleg en maak daarna de opdrachten. Aan het eind krijg je een cijfer.</p>
+</div></header>
+<main>
+<div class="grid" id="grid"></div>
+<p class="note">Nieuwe oefeningen verschijnen hier vanzelf.</p>
+</main>
+<script>
+{
+/* Nieuwe oefening? Voeg hier een regel toe. */
+const OEF=[
+  {map:'tell-the-time',titel:'Tell the time',tekst:'Klokkijken in het Engels: o\'clock, half past, a quarter to en meer.',pic:'klok'}
+];
+const PICS={
+  klok:`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#1b1e2b"/><circle cx="100" cy="100" r="88" fill="#fff"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<line x1="${100+70*Math.sin(a)}" y1="${100-70*Math.cos(a)}" x2="${100+82*Math.sin(a)}" y2="${100-82*Math.cos(a)}" stroke="#1b1e2b" stroke-width="5" stroke-linecap="round"/>`}).join('')}<line x1="100" y1="100" x2="100" y2="28" stroke="#1f4fd8" stroke-width="7" stroke-linecap="round" transform="rotate(90 100 100)"/><line x1="100" y1="100" x2="100" y2="55" stroke="#e23b3b" stroke-width="11" stroke-linecap="round" transform="rotate(97 100 100)"/><circle cx="100" cy="100" r="8" fill="#1b1e2b"/></svg>`
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('grid').innerHTML=OEF.map(o=>`<a class="card" href="${esc(o.map)}/"><div class="pic">${PICS[o.pic]||''}</div><div class="body"><h2>${esc(o.titel)}</h2><p>${esc(o.tekst)}</p><span class="go">Start →</span></div></a>`).join('');
+}
+</script>
+</body>
+</html>
