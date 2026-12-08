@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What were you doing?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vriendelijk klaslokaal, kort en duidelijk voor bk2
+   IDEA: een tijdlijn: een lange balk (bezig) met een flits erdoorheen (gebeurde)
+   PICTURE: die tijdlijn groot in de kop en bij de uitleg; zinnen als werkblad
+   COLOUR and TYPE: schoolblauw (langer = past continuous), rood (korter = past simple), geel accent; Lexend
+   LAYOUT: blauwe kopband met stappen, opgaven als werkbladregels in één kolom, "Volgende" onderaan */
+:root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--ink:#151826;--mute:#596079;--line:#dde2ee;--blue:#1f4fd8;--tint:#e8eeff;--red:#e23b3b;--yellow:#ffc93c;--ok:#127a4b;--okbg:#e2f5ea;--bad:#c42b32;--badbg:#fdeaea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}h2{font-size:28px;font-weight:800}h3{font-size:20px}
+p{margin:0 0 .8em}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:auto}.narrow{max-width:720px}
+.top{background:var(--blue);color:#fff;padding:12px max(5vw,16px);position:sticky;top:0;z-index:5}
+.top .in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px}
+.home{color:#fff;font-weight:600;font-size:14px;text-decoration:none;padding:8px 0}.home:hover{text-decoration:underline}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav button{font:600 14px Lexend,sans-serif;border:0;border-radius:99px;padding:8px 13px;min-height:40px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
+.nav button.cur{background:var(--yellow);color:#1b1e2b}.nav button:disabled{opacity:.45;cursor:default}
+.btn{font:600 17px Lexend,sans-serif;border:0;border-radius:12px;padding:12px 22px;min-height:48px;background:var(--blue);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.btn.yel{background:var(--yellow);color:#1b1e2b}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.hero{background:var(--blue);color:#fff;padding-top:8px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{font-size:17px;max-width:56ch}
+.hero label{display:block;font-weight:600;margin:18px 0 6px}
+.tl{background:#fff;border-radius:22px;padding:14px 12px 10px;box-shadow:0 18px 30px rgba(0,0,30,.3)}
+.tl svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--ink);font-size:14px;padding:4px 8px 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--blue)}
+.legend span.k::before{background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+input[type=text]{font:16px Lexend,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:46px}
+.hero input{width:100%;max-width:280px;border-color:transparent}
+.plan{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.plan li{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:15px}.plan b{display:block;color:var(--yellow)}
+.kick{color:var(--mute);font-weight:600;margin-bottom:6px}
+.dots{display:flex;gap:6px;margin-bottom:18px}.dots span{width:28px;height:8px;border-radius:9px;background:var(--line)}.dots span.ok{background:var(--ok)}.dots span.cur{background:var(--blue)}
+.lesson{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;background:var(--card);border-radius:20px;padding:clamp(18px,3vw,36px);box-shadow:0 1px 0 var(--line),0 10px 30px rgba(20,30,80,.06)}
+.ltxt{font-size:17px}.ltxt ul{padding-left:1.2em;margin:0 0 .8em}.ltxt li{margin-bottom:6px}
+.ex{background:var(--tint);border-radius:10px;padding:8px 12px;font-weight:600}
+.warn{border-left:4px solid var(--yellow);padding-left:12px}
+.vt{width:100%;border-collapse:collapse;margin:0 0 .8em;font-size:16px}
+.vt td{padding:5px 8px;border-bottom:1px solid var(--line)}.vt td:last-child{font-weight:600;color:var(--red)}
+.b{color:var(--blue);font-weight:600}.r{color:var(--red);font-weight:600}
+.qq{font-weight:600;margin:0 0 8px;font-size:18px}
+.opts{display:grid;gap:8px}
+.opt{font:16px Lexend,sans-serif;text-align:left;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad)}.opt:disabled{cursor:default;color:var(--ink)}
+.fb{font-weight:600;margin:10px 0 0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.fb small{display:block;font-weight:400;color:var(--ink);margin-top:2px}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-top:28px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:10px}
+.phead p{color:var(--mute);max-width:70ch;margin:0}
+.count{font-weight:800;font-size:18px;background:var(--card);border-radius:99px;padding:8px 16px;white-space:nowrap}
+.sub{margin:28px 0 10px;font-size:19px}.sub small{display:block;font-weight:400;color:var(--mute);font-size:15px;margin-top:4px}
+.list{display:grid;gap:10px}
+.q{background:var(--card);border-radius:16px;padding:14px 16px;border:2px solid transparent;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;box-shadow:0 1px 0 var(--line)}
+.q.isok{border-color:var(--ok)}.q.isbad{border-color:var(--bad)}
+.qn{width:34px;height:34px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:800}
+.isok .qn{background:var(--ok);color:#fff}.isbad .qn{background:var(--bad);color:#fff}
+.sent{font-size:18px;line-height:2.3;margin:0}
+.gap{width:13ch;min-height:40px;padding:6px 10px;font-size:17px}
+.gap.ok{border-color:var(--ok);background:var(--okbg)}.gap.bad{border-color:var(--bad);background:var(--badbg)}
+.hint{color:var(--mute);white-space:nowrap}
+.blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--ink);text-align:center;font-weight:600;line-height:1.4}
+.blank.ok{color:var(--ok);border-color:var(--ok)}.blank.bad{color:var(--bad);border-color:var(--bad)}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.act .btn{padding:8px 16px;min-height:44px;font-size:15px}
+.ww{display:flex;gap:8px}.ww .opt{min-width:84px;text-align:center;font-weight:600}
+.help{background:var(--card);border-radius:14px;padding:4px 16px;margin:0 0 14px}
+.help summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+.irr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;padding:0 0 12px;margin:0;list-style:none}
+.irr b{color:var(--red)}
+.grade{display:flex;gap:20px;align-items:flex-start;background:var(--card);border-radius:18px;padding:20px;flex:1 1 420px;border-left:8px solid var(--ok)}
+.grade.fail{border-left-color:var(--bad)}
+.mark{font-size:52px;font-weight:800;line-height:1;color:var(--ok)}.fail .mark{color:var(--bad)}
+.grade ul{margin:4px 0 0;padding-left:1.2em}.grade li{margin-bottom:4px}
+.wait{color:var(--mute);font-weight:600;margin:0}
+.res{background:var(--card);border-radius:18px;padding:8px 20px;margin:18px 0}
+.rrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
+.rrow b{font-size:26px}.rrow.tot{border:0}.rrow.tot b{color:var(--blue);font-size:34px}
+@media(max-width:760px){.hero .wrap,.lesson{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr)}.sent{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><div class="logo">What were you doing?</div><a class="home" href="../">← Alle oefeningen bk2</a><nav class="nav" id="nav"></nav></div></header>
+<main id="app"></main>
+<script>
+{
+/* ---------- werkwoorden: hele vorm, verleden tijd, -ing, onregelmatig ---------- */
+const V={};
+`read read reading 1|run ran running 1|write wrote writing 1|swim swam swimming 1|ride rode riding 1|sit sat sitting 1|play played playing 0|listen listened listening 0|dance danced dancing 0|wait waited waiting 0|hit hit hitting 1|ring rang ringing 1|cook cooked cooking 0|clean cleaned cleaning 0|walk walked walking 0|fall fell falling 1|slip slipped slipping 0|sleep slept sleeping 1|see saw seeing 1|drop dropped dropping 0|watch watched watching 0|jump jumped jumping 0|do did doing 1|call called calling 0|hurt hurt hurting 1|arrive arrived arriving 0|talk talked talking 0|cut cut cutting 1|make made making 1|go went going 1|trip tripped tripping 0|skate skated skating 0|break broke breaking 1|start started starting 0|get got getting 1|eat ate eating 1|open opened opening 0|teach taught teaching 1|feel felt feeling 1|bring brought bringing 1|climb climbed climbing 0`
+ .split('|').forEach(r=>{const [b,ps,ing,irr]=r.split(' ');V[b]={ps,ing,irr:irr==='1'}});
+const pc=(v,s)=>({t:'pc',v,s}), ps=v=>({t:'ps',v});
+
+/* ---------- opgaven ---------- */
+const D1=[
+ {k:'A',s:'My dad [0] cooking dinner.',g:[{t:'ww',s:'was'}],why:'My dad is één persoon → was.'},
+ {k:'A',s:'The children [0] playing outside.',g:[{t:'ww',s:'were'}],why:'The children zijn meer personen → were.'},
+ {k:'A',s:'You [0] sleeping on the sofa.',g:[{t:'ww',s:'were'}],why:'Na you gebruik je altijd were.'},
+ {k:'A',s:'My best friend [0] waiting for the bus.',g:[{t:'ww',s:'was'}],why:'My best friend is één persoon → was.'},
+ {k:'A',s:'We [0] watching a film at the cinema.',g:[{t:'ww',s:'were'}],why:'Na we gebruik je were.'},
+ {k:'B',s:'Lisa was [0] a book.',g:[{t:'ing',v:'read'}]},
+ {k:'B',s:'The boys were [0] in the park.',g:[{t:'ing',v:'run'}]},
+ {k:'B',s:'I was [0] a message to my mum.',g:[{t:'ing',v:'write'}]},
+ {k:'B',s:'My sister was [0] in the sea.',g:[{t:'ing',v:'swim'}]},
+ {k:'B',s:'We were [0] our bikes to school.',g:[{t:'ing',v:'ride'}]},
+ {k:'C',s:'My parents [0] in the waiting room.',g:[pc('sit','were')],why:'My parents zijn twee personen → were.'},
+ {k:'C',s:'Tom and I [0] basketball.',g:[pc('play','were')],why:'Tom and I zijn twee personen → were.'},
+ {k:'C',s:'The nurse [0] to me.',g:[{t:'pc',v:'listen',s:'was',neg:1}]},
+ {k:'C',s:'Everybody [0] at the party.',g:[pc('dance','was')],why:'Let op: everybody is in het Engels enkelvoud → was.'},
+ {k:'C',s:'My friends [0] for me.',g:[{t:'pc',v:'wait',s:'were',neg:1}]}];
+const D2=[
+ {s:'I was cycling to school when a car [0] me.',g:[ps('hit')]},
+ {s:'My brother [0] football when he broke his leg.',g:[pc('play','was')]},
+ {s:'We were having dinner when the phone [0].',g:[ps('ring')]},
+ {s:'While Emma [0], she cut her finger.',g:[pc('cook','was')]},
+ {s:'Dad fell off the ladder while he [0] the windows.',g:[pc('clean','was')]},
+ {s:'The girls were talking when the teacher [0] in.',g:[ps('walk')]},
+ {s:'While I was skating, I [0] on the ice.',g:[ps('fall')]},
+ {s:'They [0] for the doctor when they heard a scream.',g:[pc('wait','were')]},
+ {s:'Sam was running for the bus when he [0] on a banana peel.',g:[ps('slip')]},
+ {s:'You [0] when I called you.',g:[pc('sleep','were')]},
+ {s:'Mum was driving home when she [0] the accident.',g:[ps('see')]},
+ {s:'While the kids [0], it started to rain.',g:[pc('swim','were')]},
+ {s:'I was carrying the plates when I [0] one.',g:[ps('drop')]},
+ {s:'My grandma [0] TV when she suddenly felt sick.',g:[pc('watch','was')]},
+ {s:'We were walking in the park when a dog [0] up at my sister.',g:[ps('jump')]}];
+const D3=[
+ {s:'Jake [0] off his bike while he [1] to school.',g:[ps('fall'),pc('ride','was')]},
+ {s:'I [0] my homework when my friend [1].',g:[pc('do','was'),ps('call')]},
+ {s:'While we [0] tennis, Anna [1] her ankle.',g:[pc('play','were'),ps('hurt')]},
+ {s:'The doctor [0] while my mum [1] on the phone.',g:[ps('arrive'),pc('talk','was')]},
+ {s:'My dad [0] his hand when he [1] a sandwich.',g:[ps('cut'),pc('make','was')]},
+ {s:'When the fire alarm [0] off, the students [1] a test.',g:[ps('go'),pc('write','were')]},
+ {s:'You [0] very fast when you [1] over a stone.',g:[pc('run','were'),ps('trip')]},
+ {s:'While Lucas [0], he [1] his wrist.',g:[pc('skate','was'),ps('break')]},
+ {s:'The baby [0] when the dog [1] to bark.',g:[pc('sleep','was'),ps('start')]},
+ {s:'We [0] a shark while we [1] in the sea.',g:[ps('see'),pc('swim','were')]},
+ {s:'My sister [0] a text while she [1] her lunch.',g:[ps('get'),pc('eat','was')]},
+ {s:'When I [0] the door, my parents [1] in the kitchen.',g:[ps('open'),pc('dance','were')]},
+ {s:'Mr Jansen [0] when he suddenly [1] dizzy.',g:[pc('teach','was'),ps('feel')]},
+ {s:'While they [0] at the hospital, a nurse [1] them some water.',g:[pc('wait','were'),ps('bring')]},
+ {s:'I [0] my phone while I [1] a tree.',g:[ps('drop'),pc('climb','was')]}];
+
+/* ---------- nakijken ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,;:]+/g,' ').replace(/\bwasnt\b/g,"wasn't").replace(/\bwerent\b/g,"weren't").replace(/\s+/g,' ').trim();
+function forms(g){
+  if(g.t==='ww')return[g.s];
+  const v=V[g.v];
+  if(g.t==='ps')return[v.ps];
+  if(g.t==='ing')return[v.ing];
+  return g.neg?[`${g.s} not ${v.ing}`,`${g.s}n't ${v.ing}`]:[`${g.s} ${v.ing}`]}
+function ingTip(b){const g=V[b].ing;
+  if(g.length===b.length+4&&g[b.length]===g[b.length-1])return `Korte klank en één medeklinker aan het eind: verdubbel de laatste letter (${b} → ${g}).`;
+  if(b.endsWith('e')&&g===b.slice(0,-1)+'ing')return `Eindigt op -e? Haal de e weg en zet er -ing achter (${b} → ${g}).`;
+  return `Meestal zet je er gewoon -ing achter (${b} → ${g}).`}
+function edTip(b){const p=V[b].ps;
+  if(p.endsWith('ied'))return `Medeklinker + y? Maak er -ied van (${b} → ${p}).`;
+  if(p.length===b.length+3&&p[b.length]===p[b.length-1])return `Korte klank en één medeklinker: verdubbel de laatste letter (${b} → ${p}).`;
+  if(b.endsWith('e'))return `Eindigt op -e? Alleen -d erbij (${b} → ${p}).`;
+  return `Regelmatig werkwoord: zet er -ed achter (${b} → ${p}).`}
+function diag(g,a,why){
+  if(g.t==='ww')return['waswere',why||(g.s==='was'?'Eén persoon of ding → was.':'Meer personen, of you/we/they → were.')];
+  const v=V[g.v],o=g.s==='was'?'were':'was';
+  if(g.t==='ing'){
+    if(a.endsWith(v.ing)&&a.includes(' '))return['ing','Was/were staat er al. Typ alleen de -ing-vorm.'];
+    return['ing',ingTip(g.v)]}
+  if(g.t==='pc'){
+    if(a===v.ps||a===g.v+'ed'||a===g.v+'d'||a===g.v)return['tijd','Dit is de langere activiteit, die al bezig was. Gebruik was/were + -ing.'];
+    if(g.neg&&!/\bnot\b|n't/.test(a))return['ontk',`Vergeet not niet: ${g.s} not of ${g.s}n't + -ing.`];
+    if(a.endsWith(v.ing)&&(a.startsWith(o+' ')||a.startsWith(o+"n't")))return['waswere',why||(g.s==='was'?'Eén persoon of ding (I, he, she, it) → was.':'Meer personen, of you/we/they → were.')];
+    if(a===v.ing)return['vorm',`Vergeet ${g.s} niet. De past continuous heeft twee delen: ${g.s} + ${v.ing}.`];
+    if(a.startsWith(g.s))return['ing',ingTip(g.v)];
+    return['vorm','Past continuous = was/were + werkwoord + -ing.']}
+  if(/^(was|were)\b/.test(a))return['tijd','Dit is de korte gebeurtenis die ertussen kwam. Gebruik de past simple.'];
+  if(v.irr)return['irr',`${g.v} is onregelmatig: ${g.v} → ${v.ps}.`];
+  return['ed',edTip(g.v)]}
+const fill=it=>it.s.replace(/\[(\d)\]/g,(_,n)=>forms(it.g[+n])[0]);
+const CN={waswere:'was of were',ing:'-ing-vorm (spelling)',vorm:'was/were + -ing',ontk:'ontkenning (not)',tijd:'welke tijd: langer of korter?',irr:'onregelmatige werkwoorden',ed:'past simple met -ed'};
+const TIP={waswere:'I, he, she, it en één persoon → was. You, we, they en meer personen → were.',
+ ing:'Meestal + ing. Eindigt op -e: e weg (write → writing). Korte klank: dubbele letter (run → running).',
+ vorm:'De past continuous heeft altijd twee delen: was/were + werkwoord-ing.',
+ ontk:"Niet bezig: was not / wasn't en were not / weren't + -ing.",
+ tijd:'Langere activiteit die al bezig was → past continuous. Korte gebeurtenis die ertussen komt → past simple.',
+ irr:'Leer de rijtjes: fall → fell, see → saw, break → broke, go → went …',
+ ed:'Let op de spelling: stop → stopped, carry → carried, live → lived.'};
+
+/* ---------- tijdlijn ---------- */
+function timeline(lang,kort,pos){
+  const x=60+pos*380;
+  return `<svg viewBox="0 52 520 140" role="img" aria-label="Tijdlijn: ${esc(lang)} (lang) en ${esc(kort)} (kort)">
+<line x1="20" y1="118" x2="500" y2="118" stroke="#c9cfdf" stroke-width="3"/><path d="M500 118l-12-7v14z" fill="#c9cfdf"/>
+<text x="22" y="150" font-size="13" fill="#596079" font-family="Lexend,sans-serif">verleden</text><text x="498" y="150" font-size="13" fill="#596079" text-anchor="end" font-family="Lexend,sans-serif">nu</text>
+<rect x="60" y="102" width="380" height="32" rx="16" fill="#1f4fd8"/><rect x="60" y="102" width="380" height="12" rx="6" fill="#4b74ea"/>
+<text x="60" y="88" font-size="17" font-weight="600" fill="#1f4fd8" font-family="Lexend,sans-serif">${esc(lang)}</text>
+<path d="M${x+4} 88l-12 38h10l-9 38 23-50h-11l10-26z" fill="#e23b3b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+<text x="${x}" y="182" font-size="17" font-weight="600" fill="#e23b3b" text-anchor="middle" font-family="Lexend,sans-serif">${esc(kort)}</text></svg>`}
+const legend='<div class="legend"><span>past continuous: langer, was al bezig</span><span class="k">past simple: kort, kwam ertussen</span></div>';
+
+/* ---------- uitleg ---------- */
+const U1=[
+ {t:'Wat is de past continuous?',x:`<p>Met de <b>past continuous</b> vertel je dat iemand in het verleden <b>een tijdje bezig was</b> met iets.</p><p>Je maakt hem zo: <b>was/were + werkwoord + -ing</b>.</p><p class="ex">She was enjoying the party.<br>We were sitting in the canteen.</p>`,
+  q:'Welke zin is past continuous?',o:[['I played football.',0,'Dit is de past simple: iets wat gebeurde en klaar is.'],['I was playing football.',1,'Goed! Was + playing: je was een tijdje bezig.'],['I play football.',0,'Dit is de tegenwoordige tijd (nu).']]},
+ {t:'Was of were?',x:`<ul><li><b>I, he, she, it</b> en één persoon of ding → <b>was</b></li><li><b>you, we, they</b> en meer personen → <b>were</b></li></ul><p class="ex">My mum was reading. My friends were laughing.</p><p class="warn">Let op: bij <b>you</b> gebruik je altijd <b>were</b>, ook als het om één persoon gaat.</p>`,
+  q:'The boys ___ laughing.',o:[['was',0,'The boys zijn meer personen → were.'],['are',0,'Are is de tegenwoordige tijd. Het gaat over het verleden.'],['were',1,'Precies! Meer personen → were.']]},
+ {t:'De -ing-vorm',x:`<ul><li>Meestal: <b>+ ing</b> (play → playing, read → reading)</li><li>Eindigt op <b>-e</b>: haal de e weg (make → making, ride → riding)</li><li>Korte klank + één medeklinker: <b>verdubbel</b> de laatste letter (run → running, sit → sitting)</li></ul>`,
+  q:'swim + ing =',o:[['swiming',0,'Swim heeft een korte klank en eindigt op één medeklinker: verdubbel de m.'],['swimming',1,'Goed! Korte klank → dubbele m.'],['swimeing',0,'Je zet geen e ertussen. Verdubbel de m: swimming.']]},
+ {t:'Niet bezig: not',x:`<p>Was iemand <b>niet</b> bezig? Zet <b>not</b> achter was of were. Je mag het ook samentrekken:</p><p class="ex">He was not listening. → He wasn't listening.<br>They were not waiting. → They weren't waiting.</p>`,
+  q:'They ___ watching TV. (niet)',o:[["didn't",0,'Didn\'t hoort bij de past simple. Bij de past continuous gebruik je was/were + not.'],["weren't",1,"Goed! They → were, plus not → weren't."],["wasn't",0,'They zijn meer personen → were: weren\'t.']]}];
+const U2=[
+ {t:'Past simple: regelmatig',x:`<p>Met de <b>past simple</b> vertel je over iets wat in het verleden <b>gebeurde en klaar is</b>. Bij regelmatige werkwoorden zet je er <b>-ed</b> achter.</p>
+<table class="vt"><tr><td>play</td><td>played</td></tr><tr><td>walk</td><td>walked</td></tr><tr><td>live <small>(e: alleen -d)</small></td><td>lived</td></tr><tr><td>stop <small>(korte klank: dubbel)</small></td><td>stopped</td></tr><tr><td>carry <small>(y wordt -ied)</small></td><td>carried</td></tr></table>`,
+  q:'cry → past simple:',o:[['cryed',0,'Medeklinker + y? Dan wordt het -ied: cried.'],['crying',0,'Crying is de -ing-vorm. De past simple is cried.'],['cried',1,'Goed! De y wordt -ied.']]},
+ {t:'Past simple: onregelmatig',x:`<p>Veel werkwoorden die je vaak gebruikt zijn <b>onregelmatig</b>. Die krijgen geen -ed, maar een eigen vorm. Die moet je uit je hoofd leren.</p>
+<table class="vt"><tr><td>go</td><td>went</td></tr><tr><td>see</td><td>saw</td></tr><tr><td>have</td><td>had</td></tr><tr><td>come</td><td>came</td></tr><tr><td>fall</td><td>fell</td></tr></table><p>Achter in je boek staat een lijst met alle onregelmatige werkwoorden.</p>`,
+  q:'Yesterday I ___ my friend at the hospital. (see)',o:[['seed',0,'See is onregelmatig: see → saw.'],['saw',1,'Precies! See → saw.'],['was see',0,'Dit is geen goede zin. De past simple van see is saw.']]},
+ {t:'Langer en korter samen',tl:['I was cycling home','a dog barked',.6],x:`<p>Gebeuren twee dingen tegelijk? Dan gebruik je ze samen:</p><ul><li>De <span class="b">langere activiteit</span>, die al bezig was → <span class="b">past continuous</span></li><li>De <span class="r">kortere activiteit</span>, die ertussen kwam → <span class="r">past simple</span></li></ul><p class="ex">I <span class="b">was cycling</span> home when a dog <span class="r">barked</span>.<br>I <span class="r">bumped</span> my head while I <span class="b">was taking</span> a photo.</p>`,
+  q:'I ___ TV when the lights went out. (watch)',o:[['watched',0,'TV kijken duurde langer en was al bezig. Dan gebruik je de past continuous.'],['was watching',1,'Goed! Je was al bezig met TV kijken (lang), toen ging het licht uit (kort).'],['were watching',0,'Bijna: bij I gebruik je was.']]},
+ {t:'When en while',x:`<p>Vaak zie je <b>when</b> of <b>while</b> in de zin.</p><ul><li><b>while</b> (terwijl) staat meestal bij de <span class="b">lange activiteit</span></li><li><b>when</b> (toen) staat meestal bij de <span class="r">korte gebeurtenis</span></li></ul><p>De volgorde mag ook andersom:</p><p class="ex">While I <span class="b">was walking</span> home, it <span class="r">started</span> to rain.<br>It <span class="r">started</span> to rain while I <span class="b">was walking</span> home.</p><p class="warn">Denk steeds: wat <b>duurde langer</b>? Dat wordt de past continuous.</p>`,
+  q:'While I ___ home, it started to rain. (walk)',o:[['was walking',1,'Goed! Naar huis lopen duurde langer.'],['walked',0,'Naar huis lopen duurde langer en was al bezig toen het ging regenen. Dan gebruik je de past continuous.'],['was walk',0,'Vergeet de -ing niet: was walking.']]}];
+
+/* ---------- state ---------- */
+const PAGES=['Start','Uitleg 1','Deel 1','Uitleg 2','Deel 2','Deel 3','Cijfers'];
+const PART={2:0,4:1,5:2},UIT={1:U1,3:U2};
+const mk=D=>D.map(d=>({...d,done:false,res:[],ans:[],msg:'',cats:[]}));
+let S={name:''};
+function reset(keep){S={name:S.name,page:keep?2:0,reached:keep?S.reached:0,st:keep?S.st:{1:0,3:0},tries:keep?S.tries:{1:U1.map(()=>[]),3:U2.map(()=>[])},parts:[mk(D1),mk(D2),mk(D3)]}}
+reset(false);
+
+const app=document.getElementById('app'),navEl=document.getElementById('nav');
+function render(){
+  navEl.innerHTML=PAGES.map((t,i)=>`<button data-go="${i}" class="${i===S.page?'cur':''}" ${i>S.reached?'disabled':''}>${t}</button>`).join('');
+  const p=S.page;
+  app.innerHTML=p===0?start():UIT[p]?uitleg(p):p in PART?part(PART[p]):result()}
+function go(p){S.page=p;S.reached=Math.max(S.reached,p);render();window.scrollTo(0,0)}
+
+function start(){
+  return `<section class="band hero"><div class="wrap"><div><h1>What were you doing?</h1>
+<p>Oefen de past continuous en de past simple, en leer ze samen te gebruiken in één zin. Elke uitleg is kort, met een vraag na elke stap. Voor elk deel krijg je een cijfer.</p>
+<label for="nm">Je naam</label><div class="row"><input type="text" id="nm" autocomplete="off" value="${esc(S.name)}" placeholder="Voornaam"><button class="btn yel" data-go="1">Start de uitleg</button></div>
+<ol class="plan"><li><b>Uitleg 1</b>Past continuous</li><li><b>Deel 1</b>15 opgaven past continuous</li><li><b>Uitleg 2</b>Past simple, en de twee samen</li><li><b>Deel 2 en 3</b>Twee keer 15 zinnen: lang en kort</li></ol></div>
+<div><div class="tl">${timeline('I was taking a photo','I bumped my head',.55)}${legend}</div></div></div></section>`}
+
+function uitleg(p){
+  const L=UIT[p],i=S.st[p],st=L[i],tr=S.tries[p][i],done=tr.some(k=>st.o[k][1]),last=tr[tr.length-1];
+  const fb=last==null?'':`<p class="fb ${st.o[last][1]?'ok':'bad'}">${st.o[last][1]?'✓ ':'✗ '}${esc(st.o[last][2])}</p>`;
+  const nextLbl=i<L.length-1?'Volgende stap':p===1?'Naar deel 1':'Naar deel 2';
+  return `<section class="band"><div class="wrap"><p class="kick">Uitleg ${p===1?'1 · past continuous':'2 · past simple en de combinatie'} · stap ${i+1} van ${L.length}</p>
+<div class="dots">${L.map((s,k)=>`<span class="${k===i?'cur':S.tries[p][k].some(n=>s.o[n][1])?'ok':''}"></span>`).join('')}</div>
+<article class="lesson"><div class="ltxt"><h2>${st.t}</h2>${st.x}</div>
+<div>${st.tl?`<div class="tl" style="margin-bottom:18px">${timeline(...st.tl)}${legend}</div>`:''}<p class="qq">${esc(st.q)}</p>
+<div class="opts">${st.o.map((o,k)=>`<button class="opt ${tr.includes(k)?(o[1]?'ok':'bad'):''} ${done&&o[1]?'ok':''}" data-s="${k}" ${done||tr.includes(k)?'disabled':''}>${esc(o[0])}</button>`).join('')}</div>${fb}</div></article>
+<div class="foot"><button class="btn ghost" id="prev" ${i?'':'disabled'}>Vorige stap</button><button class="btn" id="nexts" ${done?'':'disabled'}>${nextLbl}</button></div></div></section>`}
+
+const INTRO=[
+ ['Deel 1 · Past continuous','Vul de zinnen in. Na elke opgave zie je meteen of het goed is. Je hebt één kans per opgave.'],
+ ['Deel 2 · Lang of kort?','In elke zin staat al één werkwoord. Vul het andere werkwoord in: in de past continuous (lang, was al bezig) of in de past simple (kort, kwam ertussen).'],
+ ['Deel 3 · Allebei zelf invullen','Vul beide werkwoorden in. Bedenk eerst: wat duurde langer? Dat wordt de past continuous. De korte gebeurtenis wordt de past simple. Elk vakje telt mee.']];
+const SUBS={A:['A · Kies was of were','Klik op het goede woord.'],B:['B · Schrijf de -ing-vorm','Was of were staat er al. Typ alleen het werkwoord met -ing.'],C:['C · Schrijf was/were + -ing','Typ beide woorden. Let op lastige onderwerpen en op not.']};
+const IRR=['break → broke','bring → brought','cut → cut','do → did','eat → ate','fall → fell','feel → felt','get → got','go → went','hit → hit','hurt → hurt','make → made','ring → rang','see → saw','sleep → slept','teach → taught'];
+const total=k=>S.parts[k].reduce((a,it)=>a+it.g.length,0);
+const right=k=>S.parts[k].reduce((a,it)=>a+it.res.filter(Boolean).length,0);
+const countTxt=k=>`${S.parts[k].filter(x=>x.done).length}/15 · ${right(k)} van ${total(k)} goed`;
+function part(k){
+  let list='';
+  S.parts[k].forEach((it,i)=>{
+    if(k===0&&(i===0||S.parts[0][i-1].k!==it.k))list+=`${i?'</div>':''}<h3 class="sub">${SUBS[it.k][0]}<small>${SUBS[it.k][1]}</small></h3><div class="list">`;
+    list+=card(k,i)});
+  const help=k?`<details class="help"><summary>Hulp: onregelmatige werkwoorden in dit deel</summary><ul class="irr">${IRR.map(x=>`<li>${x.replace(/→ (\w+)/,'→ <b>$1</b>')}</li>`).join('')}</ul></details>`:'';
+  return `<section class="band"><div class="wrap narrow" style="max-width:900px"><div class="phead"><div><h2>${INTRO[k][0]}</h2><p>${INTRO[k][1]}</p></div><div class="count" id="count">${countTxt(k)}</div></div>
+${k?`<div class="tl" style="margin:16px 0;max-width:560px">${timeline(k===1?'We were having dinner':'Jake was riding to school',k===1?'the phone rang':'he fell off his bike',.5)}${legend}</div>`+help+'<div class="list">':''}${list}</div>
+<div class="foot" id="foot">${footer(k)}</div></div></section>`}
+function card(k,i){
+  const it=S.parts[k][i],d=it.done,st=d?(it.res.every(Boolean)?'isok':'isbad'):'';
+  const bits=it.s.split(/\[(\d)\]/);let h='';
+  bits.forEach((t,j)=>{
+    if(j%2===0){h+=esc(t);return}
+    const n=+t,g=it.g[n],c=d?(it.res[n]?'ok':'bad'):'';
+    if(g.t==='ww'){h+=`<span class="blank ${c}">${d?esc(it.ans[n]):'&nbsp;'}</span>`;return}
+    h+=`<input class="gap ${c}" type="text" data-n="${n}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Opgave ${i+1}, vakje ${n+1}" value="${esc(it.ans[n]||'')}" ${d?'disabled':''}> <span class="hint">(${g.neg?'not / ':''}${esc(g.v)})</span>`});
+  let act='';
+  if(!d)act=it.g[0].t==='ww'?`<div class="act ww">${['was','were'].map(w=>`<button class="opt" type="button" data-w="${w}">${w}</button>`).join('')}</div>`:`<div class="act"><button class="btn">Controleer</button></div>`;
+  const fb=d?(it.res.every(Boolean)?'<p class="fb ok">✓ Goed!</p>':`<p class="fb bad">✗ ${esc(it.msg)}<small>Goed: ${esc(fill(it))}</small></p>`):'';
+  return `<form class="q ${st}" id="q${k}-${i}" data-k="${k}" data-i="${i}"><div class="qn">${d?(it.res.every(Boolean)?'✓':'✗'):i+1}</div><div><p class="sent">${h}</p>${act}${fb}</div></form>`}
+function footer(k){
+  const all=S.parts[k].every(x=>x.done),left=S.parts[k].filter(x=>!x.done).length,nx=[3,5,6][k],lbl=['Naar uitleg 2','Naar deel 3','Naar je cijfers'][k];
+  return `${all?gradeBox(k):`<p class="wait">Nog ${left} ${left===1?'opgave':'opgaven'} te gaan.</p>`}<button class="btn" data-go="${nx}" ${all?'':'disabled'}>${lbl}</button>`}
+function upd(k,i){document.getElementById(`q${k}-${i}`).outerHTML=card(k,i);document.getElementById('foot').innerHTML=footer(k);document.getElementById('count').textContent=countTxt(k)}
+
+/* ---------- cijfers ---------- */
+const grade=(sc,max)=>Math.round((1+9*sc/max)*10)/10;
+const fmt=g=>g.toFixed(1).replace('.',',');
+const verdict=g=>g>=9?'Uitstekend!':g>=7.5?'Goed gedaan!':g>=5.5?'Voldoende, je bent op de goede weg.':'Nog niet voldoende. Lees de uitleg nog eens en probeer het opnieuw.';
+function gradeBox(k){
+  const sc=right(k),mx=total(k),g=grade(sc,mx),weak={};
+  S.parts[k].forEach(it=>it.cats.forEach(c=>weak[c]=(weak[c]||0)+1));
+  const w=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return `<div class="grade ${g>=5.5?'':'fail'}"><div class="mark">${fmt(g)}</div><div><h3>${verdict(g)}</h3><p>Je had ${sc} van de ${mx} ${k===2?'vakjes':'opgaven'} goed.</p>
+${w.length?`<p>Oefen nog even met:</p><ul>${w.map(([c,n])=>`<li><b>${CN[c]}</b> (${n}× fout): ${TIP[c]}</li>`).join('')}</ul>`:'<p>Alles goed! Dit deel beheers je helemaal.</p>'}</div></div>`}
+function result(){
+  const gs=[0,1,2].map(k=>S.parts[k].every(x=>x.done)?grade(right(k),total(k)):null);
+  const v=gs.filter(g=>g!=null),avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null,d=new Date();
+  return `<section class="band"><div class="wrap narrow"><h1>Goed gewerkt${S.name?', '+esc(S.name):''}!</h1><p>Laat dit scherm aan je docent zien. Gemaakt op ${d.toLocaleDateString('nl-NL')} om ${d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}.</p>
+<div class="res">${['Past continuous','Lang of kort (één vakje)','Allebei zelf invullen'].map((t,i)=>`<div class="rrow"><span>Deel ${i+1} · ${t}</span><b>${gs[i]!=null?fmt(gs[i]):'–'}</b></div>`).join('')}
+<div class="rrow tot"><span>Gemiddeld</span><b>${avg!=null?fmt(avg):'–'}</b></div></div><p><b>${avg!=null?verdict(avg):''}</b></p>
+<div class="foot"><button class="btn ghost" data-go="1">Uitleg nog eens</button><button class="btn" id="again">Opnieuw oefenen</button></div></div></section>`}
+
+/* ---------- events ---------- */
+function check(k,i,answers){
+  const it=S.parts[k][i];it.done=true;it.ans=answers;it.cats=[];const msgs=[];
+  it.res=it.g.map((g,n)=>{const a=norm(answers[n]);if(forms(g).includes(a))return true;
+    const [c,m]=diag(g,a,it.why);it.cats.push(c);if(!msgs.includes(m))msgs.push(m);return false});
+  it.msg=msgs.join(' ');upd(k,i);
+  const nx=S.parts[k].findIndex((x,j)=>j>i&&!x.done);
+  if(nx>=0){const el=document.querySelector(`#q${k}-${nx} input`);if(el)el.focus({preventScroll:true})}}
+navEl.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b&&!b.disabled)go(+b.dataset.go)});
+app.addEventListener('input',e=>{if(e.target.id==='nm')S.name=e.target.value.trim()});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.go)return go(+b.dataset.go);
+  if(b.id==='again'){reset(true);return go(2)}
+  const p=S.page;
+  if(b.dataset.s!=null){S.tries[p][S.st[p]].push(+b.dataset.s);return render()}
+  if(b.id==='prev'){S.st[p]--;render();return window.scrollTo(0,0)}
+  if(b.id==='nexts'){if(S.st[p]<UIT[p].length-1){S.st[p]++;render();window.scrollTo(0,0)}else go(p+1);return}
+  if(b.dataset.w){const f=b.closest('form');check(+f.dataset.k,+f.dataset.i,[b.dataset.w])}});
+app.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target.closest('form.q');if(!f)return;
+  const k=+f.dataset.k,i=+f.dataset.i;if(S.parts[k][i].done)return;
+  const ins=[...f.querySelectorAll('input.gap')];if(!ins.length)return;
+  const empty=ins.find(x=>!x.value.trim());if(empty){empty.focus();return}
+  check(k,i,ins.map(x=>x.value))});
+render();
+}
+</script>
+</body>
+</html>

@@ -16,13 +16,15 @@
 :root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--ink:#151826;--mute:#596079;--blue:#1f4fd8;--yellow:#ffc93c;--line:#dde2ee}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
-.head{background:var(--blue);color:#fff;padding:clamp(32px,6vw,72px) max(5vw,16px) clamp(56px,8vw,96px)}
+.head{background:var(--blue);color:#fff;padding:clamp(32px,6vw,72px) max(5vw,16px) clamp(32px,5vw,56px)}
 .in{max-width:1100px;margin:auto}
 .tag{display:inline-block;background:var(--yellow);color:#1b1e2b;font-weight:600;border-radius:99px;padding:4px 14px;margin-bottom:14px}
 h1{font-size:clamp(36px,6vw,56px);font-weight:800;line-height:1.05;margin:0 0 10px;text-wrap:balance}
 .head p{font-size:18px;max-width:52ch;margin:0;opacity:.92}
-main{padding:0 max(5vw,16px) 56px;margin-top:clamp(-56px,-6vw,-36px)}
-.grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+main{padding:28px max(5vw,16px) 56px}
+.groups{max-width:1100px;margin:auto}
+.jaar{font-size:22px;margin:28px 0 12px}.jaar:first-child{margin-top:0}.jaar a{color:inherit;text-decoration:none}.jaar a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
 .card{display:flex;flex-direction:column;background:var(--card);border-radius:20px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 1px 0 var(--line),0 14px 30px rgba(20,30,80,.08);transition:transform .15s}
 .card:hover{transform:translateY(-3px)}
 .card:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
@@ -38,25 +40,31 @@ main{padding:0 max(5vw,16px) 56px;margin-top:clamp(-56px,-6vw,-36px)}
 </head>
 <body>
 <header class="head"><div class="in">
-<span class="tag">Engels · bk1</span>
+<span class="tag">Engels · Corlaer College</span>
 <h1>English practice</h1>
-<p>Kies een oefening. Lees eerst de uitleg en maak daarna de opdrachten. Aan het eind krijg je een cijfer.</p>
+<p>Kies je leerjaar en een oefening. Lees eerst de uitleg en maak daarna de opdrachten. Aan het eind krijg je een cijfer.</p>
 </div></header>
 <main>
-<div class="grid" id="grid"></div>
+<div id="grid" class="groups"></div>
 <p class="note">Nieuwe oefeningen verschijnen hier vanzelf.</p>
 </main>
 <script>
 {
-/* Nieuwe oefening? Voeg hier een regel toe. */
+/* Nieuwe oefening? Voeg hier een regel toe (pad vanaf de hoofdmap). */
 const OEF=[
-  {map:'tell-the-time',titel:'Tell the time',tekst:'Klokkijken in het Engels: o\'clock, half past, a quarter to en meer.',pic:'klok'}
+  {jaar:'bk1',pad:'tell-the-time/',titel:'Tell the time',tekst:'Klokkijken in het Engels: o\'clock, half past, a quarter to en meer.',pic:'klok'},
+  {jaar:'bk2',pad:'bk2/past-continuous/',titel:'What were you doing?',tekst:'Past continuous en past simple, en de twee samen in één zin.',pic:'tijdlijn'}
 ];
+const JAREN={bk1:'Leerjaar 1 · bk',bk2:'Leerjaar 2 · bk'};
 const PICS={
-  klok:`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#1b1e2b"/><circle cx="100" cy="100" r="88" fill="#fff"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<line x1="${100+70*Math.sin(a)}" y1="${100-70*Math.cos(a)}" x2="${100+82*Math.sin(a)}" y2="${100-82*Math.cos(a)}" stroke="#1b1e2b" stroke-width="5" stroke-linecap="round"/>`}).join('')}<line x1="100" y1="100" x2="100" y2="28" stroke="#1f4fd8" stroke-width="7" stroke-linecap="round" transform="rotate(90 100 100)"/><line x1="100" y1="100" x2="100" y2="55" stroke="#e23b3b" stroke-width="11" stroke-linecap="round" transform="rotate(97 100 100)"/><circle cx="100" cy="100" r="8" fill="#1b1e2b"/></svg>`
+  klok:`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#1b1e2b"/><circle cx="100" cy="100" r="88" fill="#fff"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<line x1="${100+70*Math.sin(a)}" y1="${100-70*Math.cos(a)}" x2="${100+82*Math.sin(a)}" y2="${100-82*Math.cos(a)}" stroke="#1b1e2b" stroke-width="5" stroke-linecap="round"/>`}).join('')}<line x1="100" y1="100" x2="100" y2="28" stroke="#1f4fd8" stroke-width="7" stroke-linecap="round" transform="rotate(90 100 100)"/><line x1="100" y1="100" x2="100" y2="55" stroke="#e23b3b" stroke-width="11" stroke-linecap="round" transform="rotate(97 100 100)"/><circle cx="100" cy="100" r="8" fill="#1b1e2b"/></svg>`,
+  tijdlijn:`<svg viewBox="0 0 200 200" aria-hidden="true"><line x1="10" y1="112" x2="190" y2="112" stroke="#c9cfdf" stroke-width="4"/><rect x="24" y="96" width="152" height="32" rx="16" fill="#1f4fd8"/><rect x="24" y="96" width="152" height="12" rx="6" fill="#4b74ea"/><path d="M118 52l-14 52h12l-10 50 26-62h-13l11-40z" fill="#e23b3b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('grid').innerHTML=OEF.map(o=>`<a class="card" href="${esc(o.map)}/"><div class="pic">${PICS[o.pic]||''}</div><div class="body"><h2>${esc(o.titel)}</h2><p>${esc(o.tekst)}</p><span class="go">Start →</span></div></a>`).join('');
+const alleen=document.body.dataset.jaar||'';
+const jaren=alleen?[alleen]:Object.keys(JAREN);
+const kaart=o=>`<a class="card" href="/${esc(o.pad)}"><div class="pic">${PICS[o.pic]||''}</div><div class="body"><h2>${esc(o.titel)}</h2><p>${esc(o.tekst)}</p><span class="go">Start →</span></div></a>`;
+document.getElementById('grid').innerHTML=jaren.map(j=>{const l=OEF.filter(o=>o.jaar===j);if(!l.length)return '';return `${alleen?'':`<h2 class="jaar"><a href="/${j}/">${JAREN[j]}</a></h2>`}<div class="grid">${l.map(kaart).join('')}</div>`}).join('');
 }
 </script>
 </body>
