@@ -90,21 +90,41 @@ input[type=text]{font:16px Lexend,sans-serif;padding:10px 12px;border-radius:12p
 .grade ul{margin:4px 0 0;padding-left:1.2em}.grade li{margin-bottom:4px}
 .mark{display:flex;align-items:center;white-space:nowrap;flex:none}.dys{display:inline-flex;flex-direction:column;align-items:center;margin-left:10px;font-size:20px;font-weight:800;color:#6b3fd4;line-height:1;vertical-align:middle}.dys small{font-size:11px;font-weight:600;margin-top:3px}
 .sp{display:inline-block;font-size:12px;font-weight:600;background:#efe8ff;color:#6b3fd4;border-radius:99px;padding:1px 8px;margin-left:4px}
+.mute{color:var(--mute)}
+.herh{background:var(--tint);padding-top:28px}
+.xtra{margin-top:28px;padding:20px;border-radius:20px;background:#efe8ff}.xtra h3{margin-bottom:4px}.xtra .q{box-shadow:none}
+.xsum{font-weight:700;margin:14px 0 0}
+.prog{background:var(--card);border-radius:14px;padding:12px 16px}.up{color:var(--ok)}
+.qrow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.qrow .spk{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;min-height:48px}
+.chip{font:600 16px Lexend,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:8px 12px;min-height:46px;cursor:pointer}
+.chip.sel{background:var(--yellow);border-color:#1b1e2b}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bin{font:15px Lexend,sans-serif;text-align:left;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:150px;border-radius:14px;padding:12px;cursor:pointer;color:var(--ink);background:#fff;border:3px dashed}
+.bin.bl{border-color:var(--blue)}.bin.bk{border-color:var(--red)}.bin:disabled{cursor:default;opacity:1}
+.bin:not(:disabled):hover{background:var(--tint)}
+.bin b{font-size:15px}.bl b{color:var(--blue)}.bk b{color:var(--red)}
+.bin span{border-radius:8px;padding:3px 8px;color:#fff;font-weight:600}.bl span{background:var(--blue)}.bk span{background:var(--red)}
+@media(max-width:520px){.bins{grid-template-columns:minmax(0,1fr)}.bin{min-height:110px}}
+@media(max-width:600px){.top{position:static}}
 .wait{color:var(--mute);font-weight:600;margin:0}
 .res{background:var(--card);border-radius:18px;padding:8px 20px;margin:18px 0}
 .rrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
 .rrow b{font-size:26px}.rrow.tot{border:0}.rrow.tot b{color:var(--blue);font-size:34px}
 @media(max-width:760px){.hero .wrap,.lesson{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr)}.sent{font-size:17px}}
 </style>
+<script src="../../js/hulp.js"></script>
 </head>
 <body>
-<header class="top"><div class="in"><div class="logo">What were you doing?</div><a class="home" href="../">← Alle oefeningen bk2</a><nav class="nav" id="nav"></nav></div></header>
+<header class="top"><div class="in"><div class="logo">What were you doing?</div><a class="home" href="../">← Alle oefeningen bk2</a><nav class="nav" id="nav"></nav><button class="aa" data-dysview aria-pressed="false" title="Dyslexie-weergave: meer ruimte tussen letters en regels">Aa</button></div></header>
 <main id="app"></main>
 <script>
 {
+const H=window.Hulp||{store:{get:(k,d)=>d,set(){}},btn:()=>"",copy:async()=>false};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- werkwoorden: hele vorm, verleden tijd, -ing, onregelmatig ---------- */
 const V={};
-`read read reading 1|run ran running 1|write wrote writing 1|swim swam swimming 1|ride rode riding 1|sit sat sitting 1|play played playing 0|listen listened listening 0|dance danced dancing 0|wait waited waiting 0|hit hit hitting 1|ring rang ringing 1|cook cooked cooking 0|clean cleaned cleaning 0|walk walked walking 0|fall fell falling 1|slip slipped slipping 0|sleep slept sleeping 1|see saw seeing 1|drop dropped dropping 0|watch watched watching 0|jump jumped jumping 0|do did doing 1|call called calling 0|hurt hurt hurting 1|arrive arrived arriving 0|talk talked talking 0|cut cut cutting 1|make made making 1|go went going 1|trip tripped tripping 0|skate skated skating 0|break broke breaking 1|start started starting 0|get got getting 1|eat ate eating 1|open opened opening 0|teach taught teaching 1|feel felt feeling 1|bring brought bringing 1|climb climbed climbing 0`
+`read read reading 1|run ran running 1|write wrote writing 1|swim swam swimming 1|ride rode riding 1|sit sat sitting 1|play played playing 0|listen listened listening 0|dance danced dancing 0|wait waited waiting 0|hit hit hitting 1|ring rang ringing 1|cook cooked cooking 0|clean cleaned cleaning 0|walk walked walking 0|fall fell falling 1|slip slipped slipping 0|sleep slept sleeping 1|see saw seeing 1|drop dropped dropping 0|watch watched watching 0|jump jumped jumping 0|do did doing 1|call called calling 0|hurt hurt hurting 1|arrive arrived arriving 0|talk talked talking 0|cut cut cutting 1|make made making 1|go went going 1|trip tripped tripping 0|skate skated skating 0|break broke breaking 1|start started starting 0|get got getting 1|eat ate eating 1|open opened opening 0|teach taught teaching 1|feel felt feeling 1|bring brought bringing 1|climb climbed climbing 0|die died dying 0|come came coming 1|hear heard hearing 1|stop stopped stopping 0|cry cried crying 0|text texted texting 0|score scored scoring 0`
  .split('|').forEach(r=>{const [b,ps,ing,irr]=r.split(' ');V[b]={ps,ing,irr:irr==='1'}});
 const pc=(v,s)=>({t:'pc',v,s}), ps=v=>({t:'ps',v});
 
@@ -114,14 +134,14 @@ const D1=[
  {k:'A',s:'The children [0] playing outside.',g:[{t:'ww',s:'were'}],why:'The children zijn meer personen → were.'},
  {k:'A',s:'You [0] sleeping on the sofa.',g:[{t:'ww',s:'were'}],why:'Na you gebruik je altijd were.'},
  {k:'A',s:'My best friend [0] waiting for the bus.',g:[{t:'ww',s:'was'}],why:'My best friend is één persoon → was.'},
- {k:'A',s:'We [0] watching a film at the cinema.',g:[{t:'ww',s:'were'}],why:'Na we gebruik je were.'},
+ {k:'A',s:'We [0] watching YouTube videos.',g:[{t:'ww',s:'were'}],why:'Na we gebruik je were.'},
  {k:'B',s:'Lisa was [0] a book.',g:[{t:'ing',v:'read'}]},
  {k:'B',s:'The boys were [0] in the park.',g:[{t:'ing',v:'run'}]},
  {k:'B',s:'I was [0] a message to my mum.',g:[{t:'ing',v:'write'}]},
  {k:'B',s:'My sister was [0] in the sea.',g:[{t:'ing',v:'swim'}]},
  {k:'B',s:'We were [0] our bikes to school.',g:[{t:'ing',v:'ride'}]},
  {k:'C',s:'My parents [0] in the waiting room.',g:[pc('sit','were')],why:'My parents zijn twee personen → were.'},
- {k:'C',s:'Tom and I [0] basketball.',g:[pc('play','were')],why:'Tom and I zijn twee personen → were.'},
+ {k:'C',s:'Tom and I [0] FIFA on the PlayStation.',g:[pc('play','were')],why:'Tom and I zijn twee personen → were.'},
  {k:'C',s:'The nurse [0] to me.',g:[{t:'pc',v:'listen',s:'was',neg:1}]},
  {k:'C',s:'Everybody [0] at the party.',g:[pc('dance','was')],why:'Let op: everybody is in het Engels enkelvoud → was.'},
  {k:'C',s:'My friends [0] for me.',g:[{t:'pc',v:'wait',s:'were',neg:1}]}];
@@ -135,28 +155,55 @@ const D2=[
  {s:'While I was skating, I [0] on the ice.',g:[ps('fall')]},
  {s:'They [0] for the doctor when they heard a scream.',g:[pc('wait','were')]},
  {s:'Sam was running for the bus when he [0] on a banana peel.',g:[ps('slip')]},
- {s:'You [0] when I called you.',g:[pc('sleep','were')]},
+ {s:'You [0] when I sent you that TikTok.',g:[pc('sleep','were')]},
  {s:'Mum was driving home when she [0] the accident.',g:[ps('see')]},
  {s:'While the kids [0], it started to rain.',g:[pc('swim','were')]},
  {s:'I was carrying the plates when I [0] one.',g:[ps('drop')]},
- {s:'My grandma [0] TV when she suddenly felt sick.',g:[pc('watch','was')]},
+ {s:'My brother [0] a football match when he suddenly felt sick.',g:[pc('watch','was')]},
  {s:'We were walking in the park when a dog [0] up at my sister.',g:[ps('jump')]}];
 const D3=[
  {s:'Jake [0] off his bike while he [1] to school.',g:[ps('fall'),pc('ride','was')]},
- {s:'I [0] my homework when my friend [1].',g:[pc('do','was'),ps('call')]},
+ {s:'I [0] my homework when my friend [1] me on Snapchat.',g:[pc('do','was'),ps('call')]},
  {s:'While we [0] tennis, Anna [1] her ankle.',g:[pc('play','were'),ps('hurt')]},
  {s:'The doctor [0] while my mum [1] on the phone.',g:[ps('arrive'),pc('talk','was')]},
  {s:'My dad [0] his hand when he [1] a sandwich.',g:[ps('cut'),pc('make','was')]},
  {s:'When the fire alarm [0] off, the students [1] a test.',g:[ps('go'),pc('write','were')]},
- {s:'You [0] very fast when you [1] over a stone.',g:[pc('run','were'),ps('trip')]},
+ {s:'You [0] very fast in the match when you [1] over the ball.',g:[pc('run','were'),ps('trip')]},
  {s:'While Lucas [0], he [1] his wrist.',g:[pc('skate','was'),ps('break')]},
  {s:'The baby [0] when the dog [1] to bark.',g:[pc('sleep','was'),ps('start')]},
  {s:'We [0] a shark while we [1] in the sea.',g:[ps('see'),pc('swim','were')]},
- {s:'My sister [0] a text while she [1] her lunch.',g:[ps('get'),pc('eat','was')]},
+ {s:'My sister [0] a message on WhatsApp while she [1] her lunch.',g:[ps('get'),pc('eat','was')]},
  {s:'When I [0] the door, my parents [1] in the kitchen.',g:[ps('open'),pc('dance','were')]},
  {s:'Mr Jansen [0] when he suddenly [1] dizzy.',g:[pc('teach','was'),ps('feel')]},
  {s:'While they [0] at the hospital, a nurse [1] them some water.',g:[pc('wait','were'),ps('bring')]},
  {s:'I [0] my phone while I [1] a tree.',g:[ps('drop'),pc('climb','was')]}];
+
+const EX=[
+ {c:'waswere',s:'My friends [0] playing a game on their phones.',g:[{t:'ww',s:'were'}],why:'My friends zijn meer personen → were.'},
+ {c:'waswere',s:'The teacher [0] writing on the board.',g:[{t:'ww',s:'was'}],why:'The teacher is één persoon → was.'},
+ {c:'waswere',s:'You and Sara [0] laughing at a meme.',g:[{t:'ww',s:'were'}],why:'You and Sara zijn twee personen → were.'},
+ {c:'waswere',s:'My little sister [0] crying in her room.',g:[{t:'ww',s:'was'}],why:'My little sister is één persoon → was.'},
+ {c:'ing',s:'She was [0] a funny video.',g:[{t:'ing',v:'make'}]},
+ {c:'ing',s:'We were [0] in the swimming pool.',g:[{t:'ing',v:'swim'}]},
+ {c:'ing',s:'He was [0] next to me in class.',g:[{t:'ing',v:'sit'}]},
+ {c:'ing',s:'They were [0] goals in the park.',g:[{t:'ing',v:'score'}]},
+ {c:'vorm',s:'My dad [0] the car.',g:[pc('clean','was')]},
+ {c:'vorm',s:'The players [0] on the pitch.',g:[pc('run','were')]},
+ {c:'vorm',s:'I [0] my friend on WhatsApp.',g:[pc('text','was')]},
+ {c:'ontk',s:'I [0] to the teacher.',g:[{t:'pc',v:'listen',s:'was',neg:1}]},
+ {c:'ontk',s:'They [0] their homework.',g:[{t:'pc',v:'do',s:'were',neg:1}]},
+ {c:'tijd',s:'I was scrolling on TikTok when my phone [0].',g:[ps('die')]},
+ {c:'tijd',s:'We [0] football when it started to snow.',g:[pc('play','were')]},
+ {c:'tijd',s:'While my mum [0], the doorbell rang.',g:[pc('cook','was')]},
+ {c:'tijd',s:'Lisa [0] her ankle while she was dancing.',g:[ps('hurt')]},
+ {c:'tijd',s:'He [0] his phone while he [1] for the bus.',g:[ps('drop'),pc('run','was')]},
+ {c:'irr',s:'While I was gaming, my brother [0] into my room.',g:[ps('come')]},
+ {c:'irr',s:'We were walking home when we [0] a fox.',g:[ps('see')]},
+ {c:'irr',s:'I was eating when I [0] a strange noise.',g:[ps('hear')]},
+ {c:'irr',s:'The goalkeeper [0] his finger while he was diving for the ball.',g:[ps('break')]},
+ {c:'ed',s:'She was cycling when she [0] at a red light.',g:[ps('stop')]},
+ {c:'ed',s:'They were watching a film when the baby [0].',g:[ps('cry')]},
+ {c:'ed',s:'I was texting when I [0] into a lamppost.',g:[ps('walk')]}];
 
 /* ---------- nakijken ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -249,15 +296,42 @@ const U2=[
   q:'Yesterday I ___ my friend at the hospital. (see)',o:[['seed',0,'See is onregelmatig: see → saw.'],['saw',1,'Precies! See → saw.'],['was see',0,'Dit is geen goede zin. De past simple van see is saw.']]},
  {t:'Langer en korter samen',tl:['I was cycling home','a dog barked',.6],x:`<p>Gebeuren twee dingen tegelijk? Dan gebruik je ze samen:</p><ul><li>De <span class="b">langere activiteit</span>, die al bezig was → <span class="b">past continuous</span></li><li>De <span class="r">kortere activiteit</span>, die ertussen kwam → <span class="r">past simple</span></li></ul><p class="ex">I <span class="b">was cycling</span> home when a dog <span class="r">barked</span>.<br>I <span class="r">bumped</span> my head while I <span class="b">was taking</span> a photo.</p>`,
   q:'I ___ TV when the lights went out. (watch)',o:[['watched',0,'TV kijken duurde langer en was al bezig. Dan gebruik je de past continuous.'],['was watching',1,'Goed! Je was al bezig met TV kijken (lang), toen ging het licht uit (kort).'],['were watching',0,'Bijna: bij I gebruik je was.']]},
+ {t:'Sorteer: lang of kort',sort:[['we were gaming online','lang'],['the power went out','kort'],['my mum was making dinner','lang'],['the smoke alarm went off','kort'],['I was waiting for the bus','lang'],['it started to rain','kort']],
+  x:`<p>In een zin met <b>when</b> of <b>while</b> zit meestal één lang stuk en één kort stuk.</p><ul><li><span class="b">Lang</span>: was al een tijdje bezig → past continuous</li><li><span class="r">Kort</span>: gebeurde in één keer → past simple</li></ul><p class="ex">We were gaming online when the power went out.</p>`},
  {t:'When en while',x:`<p>Vaak zie je <b>when</b> of <b>while</b> in de zin.</p><ul><li><b>while</b> (terwijl) staat meestal bij de <span class="b">lange activiteit</span></li><li><b>when</b> (toen) staat meestal bij de <span class="r">korte gebeurtenis</span></li></ul><p>De volgorde mag ook andersom:</p><p class="ex">While I <span class="b">was walking</span> home, it <span class="r">started</span> to rain.<br>It <span class="r">started</span> to rain while I <span class="b">was walking</span> home.</p><p class="warn">Denk steeds: wat <b>duurde langer</b>? Dat wordt de past continuous.</p>`,
   q:'While I ___ home, it started to rain. (walk)',o:[['was walking',1,'Goed! Naar huis lopen duurde langer.'],['walked',0,'Naar huis lopen duurde langer en was al bezig toen het ging regenen. Dan gebruik je de past continuous.'],['was walk',0,'Vergeet de -ing niet: was walking.']]}];
 
 /* ---------- state ---------- */
+/* lijsten: p0-p2 = de drie delen (tellen mee), x0-x2 = foutenronde (telt niet mee), h = herhaling bij terugkomst */
 const PAGES=['Start','Uitleg 1','Deel 1','Uitleg 2','Deel 2','Deel 3','Cijfers'];
 const PART={2:0,4:1,5:2},UIT={1:U1,3:U2};
 const mk=D=>D.map(d=>({...d,done:false,res:[],ans:[],msg:'',cats:[],sp:[]}));
+const KEY='pc',LOAD=Date.now();
+function noteMistakes(cats,good){
+  const f=H.store.get(KEY+'_fouten',{});
+  cats.forEach(c=>{const e=f[c]||{n:0,t:0};e.n=Math.max(0,e.n+(good?-1:1));e.t=Date.now();if(e.n)f[c]=e;else delete f[c]});
+  H.store.set(KEY+'_fouten',f)}
+/* kies zinnen uit de extra bank: lastigste soort eerst, om de beurt, nooit dezelfde zin twee keer */
+function pickEX(cats,n,used){
+  const out=[];let guard=0;
+  while(out.length<n&&guard<60){const c=cats[guard%cats.length];guard++;
+    const k=EX.findIndex((x,j)=>x.c===c&&!used.has(j));if(k<0)continue;used.add(k);out.push(EX[k])}
+  return mk(out)}
+const USED=new Set();
+function weakCats(list){const w={};list.forEach(it=>it.cats.forEach(c=>w[c]=(w[c]||0)+1));return Object.entries(w).sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
+function makeExtra(k){
+  const base=S.L['p'+k],cats=weakCats(base);if(!cats.length)return[];
+  const wrong=base.filter(it=>!it.res.every(Boolean)).length;
+  return pickEX(cats,Math.min(5,Math.max(3,wrong)),USED)}
+function herhaling(){
+  const f=H.store.get(KEY+'_fouten',{});
+  const cats=Object.entries(f).filter(([c,e])=>e.n>0&&e.t<LOAD-6e5&&CN[c]).sort((a,b)=>b[1].n-a[1].n).map(e=>e[0]);
+  return cats.length?pickEX(cats,3,USED):[]}
+let PREV=H.store.get(KEY+'_cijfer',null);
 let S={name:''};
-function reset(keep){S={name:S.name,page:keep?2:0,reached:keep?S.reached:0,st:keep?S.st:{1:0,3:0},tries:keep?S.tries:{1:U1.map(()=>[]),3:U2.map(()=>[])},parts:[mk(D1),mk(D2),mk(D3)]}}
+function reset(keep){
+  S={name:S.name,page:keep?2:0,reached:keep?S.reached:0,st:keep?S.st:{1:0,3:0},tries:keep?S.tries:{1:U1.map(()=>[]),3:U2.map(()=>[])},
+     sort:keep?S.sort:null,saved:false,L:{p0:mk(D1),p1:mk(D2),p2:mk(D3),x0:[],x1:[],x2:[],h:keep?S.L.h:herhaling()}}}
 reset(false);
 
 const app=document.getElementById('app'),navEl=document.getElementById('nav');
@@ -268,44 +342,75 @@ function render(){
 function go(p){S.page=p;S.reached=Math.max(S.reached,p);render();window.scrollTo(0,0)}
 
 function start(){
+  const h=S.L.h;
   return `<section class="band hero"><div class="wrap"><div><h1>What were you doing?</h1>
 <p>Oefen de past continuous en de past simple, en leer ze samen te gebruiken in één zin. Elke uitleg is kort, met een vraag na elke stap. Voor elk deel krijg je een cijfer.</p>
 <label for="nm">Je naam</label><div class="row"><input type="text" id="nm" autocomplete="off" value="${esc(S.name)}" placeholder="Voornaam"><button class="btn yel" data-go="1">Start de uitleg</button></div>
 <ol class="plan"><li><b>Uitleg 1</b>Past continuous</li><li><b>Deel 1</b>15 opgaven past continuous</li><li><b>Uitleg 2</b>Past simple, en de twee samen</li><li><b>Deel 2 en 3</b>Twee keer 15 zinnen: lang en kort</li></ol></div>
-<div><div class="tl">${timeline('I was taking a photo','I bumped my head',.55)}${legend}</div></div></div></section>`}
+<div><div class="tl">${timeline('I was taking a photo','I bumped my head',.55)}${legend}</div></div></div></section>
+${h.length?`<section class="band herh"><div class="wrap" style="max-width:900px"><h2>Even herhalen</h2><p class="mute">Vorige keer vond je dit lastig: ${[...new Set(h.map(x=>CN[x.c]))].join(', ')}. Eerst drie zinnen om op te warmen. Ze tellen niet mee.</p>
+<div class="list">${h.map((_,i)=>card('h',i)).join('')}</div><p class="xsum" id="sum-h">${sumTxt('h')}</p></div></section>`:''}`}
 
+/* ---------- uitleg ---------- */
+function sortDone(st){return !!S.sort&&Object.keys(S.sort.placed).length===st.sort.length}
+function stepDone(p,k){const st=UIT[p][k];return st.sort?sortDone(st):S.tries[p][k].some(n=>st.o[n][1])}
+function sortBlock(st){
+  if(!S.sort)S.sort={order:shuffle(st.sort.map((_,i)=>i)),placed:{},sel:null,fb:'',ok:true};
+  const z=S.sort,left=z.order.filter(i=>!(i in z.placed));
+  const bin=(b,lbl,cls)=>`<button class="bin ${cls}" data-bin="${b}" ${z.sel==null?'disabled':''}><b>${lbl}</b>${st.sort.map((x,i)=>z.placed[i]===b?`<span>${esc(x[0])}</span>`:'').join('')}</button>`;
+  return `<p class="qq">Tik op een zinsdeel en daarna op het goede vak.</p>
+<div class="chips">${left.map(i=>`<button class="chip ${z.sel===i?'sel':''}" data-sc="${i}">${esc(st.sort[i][0])}</button>`).join('')||'<span class="mute">Alles staat in een vak.</span>'}</div>
+<div class="bins">${bin('lang','Lang · past continuous','bl')}${bin('kort','Kort · past simple','bk')}</div>
+${z.fb?`<p class="fb ${z.ok?'ok':'bad'}">${z.ok?'✓ ':'✗ '}${esc(z.fb)}</p>`:''}`}
 function uitleg(p){
-  const L=UIT[p],i=S.st[p],st=L[i],tr=S.tries[p][i],done=tr.some(k=>st.o[k][1]),last=tr[tr.length-1];
-  const fb=last==null?'':`<p class="fb ${st.o[last][1]?'ok':'bad'}">${st.o[last][1]?'✓ ':'✗ '}${esc(st.o[last][2])}</p>`;
+  const L=UIT[p],i=S.st[p],st=L[i],tr=S.tries[p][i],done=stepDone(p,i),last=tr[tr.length-1];
   const nextLbl=i<L.length-1?'Volgende stap':p===1?'Naar deel 1':'Naar deel 2';
+  let right;
+  if(st.sort)right=sortBlock(st);
+  else{const fb=last==null?'':`<p class="fb ${st.o[last][1]?'ok':'bad'}">${st.o[last][1]?'✓ ':'✗ '}${esc(st.o[last][2])}</p>`;
+    right=`${st.tl?`<div class="tl" style="margin-bottom:18px">${timeline(...st.tl)}${legend}</div>`:''}<p class="qq">${esc(st.q)}</p>
+<div class="opts">${st.o.map((o,k)=>`<button class="opt ${tr.includes(k)?(o[1]?'ok':'bad'):''} ${done&&o[1]?'ok':''}" data-s="${k}" ${done||tr.includes(k)?'disabled':''}>${esc(o[0])}</button>`).join('')}</div>${fb}`}
   return `<section class="band"><div class="wrap"><p class="kick">Uitleg ${p===1?'1 · past continuous':'2 · past simple en de combinatie'} · stap ${i+1} van ${L.length}</p>
-<div class="dots">${L.map((s,k)=>`<span class="${k===i?'cur':S.tries[p][k].some(n=>s.o[n][1])?'ok':''}"></span>`).join('')}</div>
-<article class="lesson"><div class="ltxt"><h2>${st.t}</h2>${st.x}</div>
-<div>${st.tl?`<div class="tl" style="margin-bottom:18px">${timeline(...st.tl)}${legend}</div>`:''}<p class="qq">${esc(st.q)}</p>
-<div class="opts">${st.o.map((o,k)=>`<button class="opt ${tr.includes(k)?(o[1]?'ok':'bad'):''} ${done&&o[1]?'ok':''}" data-s="${k}" ${done||tr.includes(k)?'disabled':''}>${esc(o[0])}</button>`).join('')}</div>${fb}</div></article>
+<div class="dots">${L.map((s,k)=>`<span class="${k===i?'cur':stepDone(p,k)?'ok':''}"></span>`).join('')}</div>
+<article class="lesson"><div class="ltxt"><h2>${st.t}</h2>${st.x}</div><div>${right}</div></article>
 <div class="foot"><button class="btn ghost" id="prev" ${i?'':'disabled'}>Vorige stap</button><button class="btn" id="nexts" ${done?'':'disabled'}>${nextLbl}</button></div></div></section>`}
 
+/* ---------- delen ---------- */
 const INTRO=[
- ['Deel 1 · Past continuous','Vul de zinnen in. Na elke opgave zie je meteen of het goed is. Je hebt één kans per opgave.'],
+ ['Deel 1 · Past continuous','Vul de zinnen in. Na elke opgave zie je meteen of het goed is. Je hebt één kans per opgave. Met het luidsprekertje hoor je de zin.'],
  ['Deel 2 · Lang of kort?','In elke zin staat al één werkwoord. Vul het andere werkwoord in: in de past continuous (lang, was al bezig) of in de past simple (kort, kwam ertussen).'],
  ['Deel 3 · Allebei zelf invullen','Vul beide werkwoorden in. Bedenk eerst: wat duurde langer? Dat wordt de past continuous. De korte gebeurtenis wordt de past simple. Elk vakje telt mee.']];
 const SUBS={A:['A · Kies was of were','Klik op het goede woord.'],B:['B · Schrijf de -ing-vorm','Was of were staat er al. Typ alleen het werkwoord met -ing.'],C:['C · Schrijf was/were + -ing','Typ beide woorden. Let op lastige onderwerpen en op not.']};
-const IRR=['break → broke','bring → brought','cut → cut','do → did','eat → ate','fall → fell','feel → felt','get → got','go → went','hit → hit','hurt → hurt','make → made','ring → rang','see → saw','sleep → slept','teach → taught'];
-const total=k=>S.parts[k].reduce((a,it)=>a+it.g.length,0);
-const right=k=>S.parts[k].reduce((a,it)=>a+it.res.filter(Boolean).length,0);
-const spl=k=>S.parts[k].reduce((a,it)=>a+it.sp.filter(Boolean).length,0);
-const countTxt=k=>`${S.parts[k].filter(x=>x.done).length}/15 · ${right(k)} van ${total(k)} goed`;
+const IRR=['break → broke','bring → brought','come → came','cut → cut','do → did','eat → ate','fall → fell','feel → felt','get → got','go → went','hear → heard','hit → hit','hurt → hurt','make → made','ring → rang','see → saw','sleep → slept','teach → taught'];
+const total=k=>S.L['p'+k].reduce((a,it)=>a+it.g.length,0);
+const right=k=>S.L['p'+k].reduce((a,it)=>a+it.res.filter(Boolean).length,0);
+const spl=k=>S.L['p'+k].reduce((a,it)=>a+it.sp.filter(Boolean).length,0);
+const countTxt=k=>`${S.L['p'+k].filter(x=>x.done).length}/15 · ${right(k)} van ${total(k)} goed`;
+const allOk=it=>it.res.every(Boolean);
+const sumTxt=l=>{const L=S.L[l],d=L.filter(x=>x.done).length,g=L.filter(x=>x.done&&allOk(x)).length;
+  if(d<L.length)return `${d} van ${L.length} gedaan`;
+  return g===L.length?(l==='h'?'Alles goed: je weet het weer!':'Alles goed: mooi hersteld!'):`${g} van ${L.length} goed. ${l==='h'?'Lees de uitleg nog eens als je twijfelt.':'Lees de tips bij je cijfer nog eens.'}`};
 function part(k){
   let list='';
-  S.parts[k].forEach((it,i)=>{
-    if(k===0&&(i===0||S.parts[0][i-1].k!==it.k))list+=`${i?'</div>':''}<h3 class="sub">${SUBS[it.k][0]}<small>${SUBS[it.k][1]}</small></h3><div class="list">`;
-    list+=card(k,i)});
-  const help=k?`<details class="help"><summary>Hulp: onregelmatige werkwoorden in dit deel</summary><ul class="irr">${IRR.map(x=>`<li>${x.replace(/→ (\w+)/,'→ <b>$1</b>')}</li>`).join('')}</ul></details>`:'';
-  return `<section class="band"><div class="wrap narrow" style="max-width:900px"><div class="phead"><div><h2>${INTRO[k][0]}</h2><p>${INTRO[k][1]}</p></div><div class="count" id="count">${countTxt(k)}</div></div>
+  S.L['p'+k].forEach((it,i)=>{
+    if(k===0&&(i===0||S.L.p0[i-1].k!==it.k))list+=`${i?'</div>':''}<h3 class="sub">${SUBS[it.k][0]}<small>${SUBS[it.k][1]}</small></h3><div class="list">`;
+    list+=card('p'+k,i)});
+  const help=k?`<details class="help"><summary>Hulp: onregelmatige werkwoorden</summary><ul class="irr">${IRR.map(x=>`<li>${x.replace(/→ (\w+)/,'→ <b>$1</b>')}</li>`).join('')}</ul></details>`:'';
+  return `<section class="band"><div class="wrap" style="max-width:900px"><div class="phead"><div><h2>${INTRO[k][0]}</h2><p>${INTRO[k][1]}</p></div><div class="count" id="count">${countTxt(k)}</div></div>
 ${k?`<div class="tl" style="margin:16px 0;max-width:560px">${timeline(k===1?'We were having dinner':'Jake was riding to school',k===1?'the phone rang':'he fell off his bike',.5)}${legend}</div>`+help+'<div class="list">':''}${list}</div>
-<div class="foot" id="foot">${footer(k)}</div></div></section>`}
-function card(k,i){
-  const it=S.parts[k][i],d=it.done,st=d?(it.res.every(Boolean)?'isok':'isbad'):'';
+<div class="foot" id="foot">${footer(k)}</div><div id="xwrap">${xtra(k)}</div></div></section>`}
+function footer(k){
+  const L=S.L['p'+k],all=L.every(x=>x.done),left=L.filter(x=>!x.done).length,wrong=L.some(x=>x.done&&!allOk(x));
+  const nx=[3,5,6][k],lbl=['Naar uitleg 2','Naar deel 3','Naar je cijfers'][k];
+  const xb=all&&wrong&&!S.L['x'+k].length?`<button class="btn ghost" data-xtra="${k}">Oefen je fouten opnieuw</button>`:'';
+  return `${all?gradeBox(k):`<p class="wait">Nog ${left} ${left===1?'opgave':'opgaven'} te gaan.</p>`}<div class="row">${xb}<button class="btn" data-go="${nx}" ${all?'':'disabled'}>${lbl}</button></div>`}
+function xtra(k){
+  const L=S.L['x'+k];if(!L.length)return '';
+  return `<section class="xtra" id="xsec"><h3>Foutenronde</h3><p class="mute">Nieuwe zinnen over wat je lastig vond: ${[...new Set(L.map(x=>CN[x.c]))].join(', ')}. Deze ronde telt niet mee voor je cijfer.</p>
+<div class="list">${L.map((_,i)=>card('x'+k,i)).join('')}</div><p class="xsum" id="sum-x${k}">${sumTxt('x'+k)}</p></section>`}
+const frame=it=>it.s.replace(/\[(\d)\]/g,' … ');
+function card(l,i){
+  const it=S.L[l][i],d=it.done,st=d?(allOk(it)?'isok':'isbad'):'';
   const bits=it.s.split(/\[(\d)\]/);let h='';
   bits.forEach((t,j)=>{
     if(j%2===0){h+=esc(t);return}
@@ -314,58 +419,81 @@ function card(k,i){
     h+=`<input class="gap ${c}" type="text" data-n="${n}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Opgave ${i+1}, vakje ${n+1}" value="${esc(it.ans[n]||'')}" ${d?'disabled':''}> <span class="hint">(${g.neg?'not / ':''}${esc(g.v)})</span>`});
   let act='';
   if(!d)act=it.g[0].t==='ww'?`<div class="act ww">${['was','were'].map(w=>`<button class="opt" type="button" data-w="${w}">${w}</button>`).join('')}</div>`:`<div class="act"><button class="btn">Controleer</button></div>`;
-  const fb=d?(it.res.every(Boolean)?'<p class="fb ok">✓ Goed!</p>':`<p class="fb bad">✗ ${esc(it.msg)}${it.sp.some(Boolean)?' <span class="sp">spelfout</span>':''}<small>Goed: ${esc(fill(it))}</small></p>`):'';
-  return `<form class="q ${st}" id="q${k}-${i}" data-k="${k}" data-i="${i}"><div class="qn">${d?(it.res.every(Boolean)?'✓':'✗'):i+1}</div><div><p class="sent">${h}</p>${act}${fb}</div></form>`}
-function footer(k){
-  const all=S.parts[k].every(x=>x.done),left=S.parts[k].filter(x=>!x.done).length,nx=[3,5,6][k],lbl=['Naar uitleg 2','Naar deel 3','Naar je cijfers'][k];
-  return `${all?gradeBox(k):`<p class="wait">Nog ${left} ${left===1?'opgave':'opgaven'} te gaan.</p>`}<button class="btn" data-go="${nx}" ${all?'':'disabled'}>${lbl}</button>`}
-function upd(k,i){document.getElementById(`q${k}-${i}`).outerHTML=card(k,i);document.getElementById('foot').innerHTML=footer(k);document.getElementById('count').textContent=countTxt(k)}
+  const fb=d?(allOk(it)?'<p class="fb ok">✓ Goed!</p>':`<p class="fb bad">✗ ${esc(it.msg)}${it.sp.some(Boolean)?' <span class="sp">spelfout</span>':''}<small>Goed: ${esc(fill(it))}</small></p>`):'';
+  const spk=H.btn(d?fill(it):frame(it),d?'Lees de goede zin voor':'Lees de zin voor');
+  return `<form class="q ${st}" id="q-${l}-${i}" data-l="${l}" data-i="${i}"><div class="qn">${d?(allOk(it)?'✓':'✗'):i+1}</div><div><div class="qrow"><p class="sent">${h}</p>${spk}</div>${act}${fb}</div></form>`}
+function upd(l,i){
+  const el=document.getElementById(`q-${l}-${i}`);if(el)el.outerHTML=card(l,i);
+  if(l[0]==='p'){const k=+l[1];document.getElementById('foot').innerHTML=footer(k);document.getElementById('count').textContent=countTxt(k)}
+  const s=document.getElementById('sum-'+l);if(s)s.textContent=sumTxt(l)}
 
 /* ---------- cijfers ---------- */
 const grade=(sc,max)=>Math.round((1+9*sc/max)*10)/10;
 const fmt=g=>g.toFixed(1).replace('.',',');
 const verdict=g=>g>=9?'Uitstekend!':g>=7.5?'Goed gedaan!':g>=5.5?'Voldoende, je bent op de goede weg.':'Nog niet voldoende. Lees de uitleg nog eens en probeer het opnieuw.';
 function gradeBox(k){
-  const sc=right(k),mx=total(k),g=grade(sc,mx),weak={},sp=spl(k);
-  S.parts[k].forEach(it=>it.cats.forEach(c=>weak[c]=(weak[c]||0)+1));
-  const w=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const sc=right(k),mx=total(k),g=grade(sc,mx),sp=spl(k),L=S.L['p'+k],w=weakCats(L).slice(0,3);
+  const n=c=>L.reduce((a,it)=>a+it.cats.filter(x=>x===c).length,0);
   return `<div class="grade ${g>=5.5?'':'fail'}"><div class="mark">${fmt(g)}<span class="dys">${fmt(grade(sc+sp/2,mx))}<small>dyslexie</small></span></div><div><h3>${verdict(g)}</h3><p>Je had ${sc} van de ${mx} ${k===2?'vakjes':'opgaven'} goed. Spelfouten: ${sp}. Bij dyslexie telt een spelfout half.</p>
-${w.length?`<p>Oefen nog even met:</p><ul>${w.map(([c,n])=>`<li><b>${CN[c]}</b> (${n}× fout): ${TIP[c]}</li>`).join('')}</ul>`:'<p>Alles goed! Dit deel beheers je helemaal.</p>'}</div></div>`}
+${w.length?`<p>Oefen nog even met:</p><ul>${w.map(c=>`<li><b>${CN[c]}</b> (${n(c)}× fout): ${TIP[c]}</li>`).join('')}</ul>`:'<p>Alles goed! Dit deel beheers je helemaal.</p>'}</div></div>`}
+const avgOf=a=>{const v=a.filter(g=>g!=null);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length*10)/10:null};
+function scores(){
+  const gs=[0,1,2].map(k=>S.L['p'+k].every(x=>x.done)?grade(right(k),total(k)):null);
+  const gd=[0,1,2].map(k=>S.L['p'+k].every(x=>x.done)?grade(right(k)+spl(k)/2,total(k)):null);
+  return{gs,gd,avg:avgOf(gs),avgd:avgOf(gd)}}
+const NAMEN=['Past continuous','Lang of kort (één vakje)','Allebei zelf invullen'];
+function copyText(){
+  const {gs,gd,avg,avgd}=scores(),d=new Date();
+  const w=weakCats([...S.L.p0,...S.L.p1,...S.L.p2]).slice(0,3).map(c=>CN[c]);
+  return [`${S.name||'Leerling'} · What were you doing? (bk2) · ${d.toLocaleDateString('nl-NL')} ${d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}`,
+    ...NAMEN.map((t,i)=>`Deel ${i+1} · ${t}: ${gs[i]!=null?fmt(gs[i]):'–'} (dyslexie ${gd[i]!=null?fmt(gd[i]):'–'})`),
+    `Gemiddeld: ${avg!=null?fmt(avg):'–'} (dyslexie ${avgd!=null?fmt(avgd):'–'})`,
+    w.length?`Nog oefenen: ${w.join(', ')}`:'Alles ging goed.'].join('\n')}
 function result(){
-  const gs=[0,1,2].map(k=>S.parts[k].every(x=>x.done)?grade(right(k),total(k)):null);
-  const gd=[0,1,2].map(k=>S.parts[k].every(x=>x.done)?grade(right(k)+spl(k)/2,total(k)):null);
-  const vd=gd.filter(g=>g!=null),avgd=vd.length?Math.round(vd.reduce((a,b)=>a+b,0)/vd.length*10)/10:null;
-  const v=gs.filter(g=>g!=null),avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null,d=new Date();
-  return `<section class="band"><div class="wrap narrow"><h1>Goed gewerkt${S.name?', '+esc(S.name):''}!</h1><p>Laat dit scherm aan je docent zien. Gemaakt op ${d.toLocaleDateString('nl-NL')} om ${d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}.</p>
-<div class="res">${['Past continuous','Lang of kort (één vakje)','Allebei zelf invullen'].map((t,i)=>`<div class="rrow"><span>Deel ${i+1} · ${t}</span><b>${gs[i]!=null?fmt(gs[i]):'–'}${gd[i]!=null?`<span class="dys">${fmt(gd[i])}<small>dyslexie</small></span>`:''}</b></div>`).join('')}
-<div class="rrow tot"><span>Gemiddeld</span><b>${avg!=null?fmt(avg):'–'}${avgd!=null?`<span class="dys">${fmt(avgd)}<small>dyslexie</small></span>`:''}</b></div></div><p><b>${avg!=null?verdict(avg):''}</b></p>
-<div class="foot"><button class="btn ghost" data-go="1">Uitleg nog eens</button><button class="btn" id="again">Opnieuw oefenen</button></div></div></section>`}
+  const {gs,gd,avg,avgd}=scores(),d=new Date(),all=gs.every(g=>g!=null);
+  if(all&&!S.saved){S.saved=true;H.store.set(KEY+'_cijfer',{avg,avgd,t:Date.now()})}
+  const prev=PREV&&avg!=null?`<p class="prog">Vorige keer had je gemiddeld een <b>${fmt(PREV.avg)}</b>. Nu een <b>${fmt(avg)}</b>${avg>PREV.avg?`: <b class="up">${fmt(Math.round((avg-PREV.avg)*10)/10)} punt hoger</b>. Goed bezig!`:avg<PREV.avg?'. Kijk nog even naar de tips bij elk deel.':'. Precies hetzelfde.'}</p>`:'';
+  return `<section class="band"><div class="wrap narrow"><h1>Goed gewerkt${S.name?', '+esc(S.name):''}!</h1><p>Laat dit scherm aan je docent zien, of kopieer je resultaat. Gemaakt op ${d.toLocaleDateString('nl-NL')} om ${d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}.</p>
+<div class="res">${NAMEN.map((t,i)=>`<div class="rrow"><span>Deel ${i+1} · ${t}</span><b>${gs[i]!=null?fmt(gs[i]):'–'}${gd[i]!=null?`<span class="dys">${fmt(gd[i])}<small>dyslexie</small></span>`:''}</b></div>`).join('')}
+<div class="rrow tot"><span>Gemiddeld</span><b>${avg!=null?fmt(avg):'–'}${avgd!=null?`<span class="dys">${fmt(avgd)}<small>dyslexie</small></span>`:''}</b></div></div>
+${prev}<p><b>${avg!=null?verdict(avg):''}</b></p>
+<div class="foot"><button class="btn ghost" data-go="1">Uitleg nog eens</button><div class="row"><button class="btn ghost" id="copy">Kopieer je resultaat</button><button class="btn" id="again">Opnieuw oefenen</button></div></div></div></section>`}
 
 /* ---------- events ---------- */
-function check(k,i,answers){
-  const it=S.parts[k][i];it.done=true;it.ans=answers;it.cats=[];const msgs=[];
-  it.sp=[];it.res=it.g.map((g,n)=>{const a=norm(answers[n]);if(forms(g).includes(a))return true;it.sp[n]=spellOnly(g,a);
+function check(l,i,answers){
+  const it=S.L[l][i];it.done=true;it.ans=answers;it.cats=[];it.sp=[];const msgs=[];
+  it.res=it.g.map((g,n)=>{const a=norm(answers[n]);if(forms(g).includes(a))return true;it.sp[n]=spellOnly(g,a);
     const [c,m]=diag(g,a,it.why);it.cats.push(c);if(!msgs.includes(m))msgs.push(m);return false});
-  it.msg=msgs.join(' ');upd(k,i);
-  const nx=S.parts[k].findIndex((x,j)=>j>i&&!x.done);
-  if(nx>=0){const el=document.querySelector(`#q${k}-${nx} input`);if(el)el.focus({preventScroll:true})}}
+  it.msg=msgs.join(' ');
+  if(it.cats.length)noteMistakes(it.cats,false);else if(it.c)noteMistakes([it.c],true);
+  upd(l,i);
+  const nx=S.L[l].findIndex((x,j)=>j>i&&!x.done);
+  if(nx>=0){const el=document.querySelector(`#q-${l}-${nx} input`);if(el)el.focus({preventScroll:true})}}
 navEl.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b&&!b.disabled)go(+b.dataset.go)});
 app.addEventListener('input',e=>{if(e.target.id==='nm')S.name=e.target.value.trim()});
 app.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const b=e.target.closest('button');if(!b||b.disabled||b.classList.contains('spk'))return;
   if(b.dataset.go)return go(+b.dataset.go);
-  if(b.id==='again'){reset(true);return go(2)}
+  if(b.id==='again'){PREV=H.store.get(KEY+'_cijfer',PREV);reset(true);return go(2)}
+  if(b.id==='copy'){H.copy(copyText()).then(ok=>{b.textContent=ok?'Gekopieerd!':'Kopiëren lukte niet: maak een screenshot'});return}
+  if(b.dataset.xtra){const k=+b.dataset.xtra;S.L['x'+k]=makeExtra(k);document.getElementById('xwrap').innerHTML=xtra(k);document.getElementById('foot').innerHTML=footer(k);
+    const x=document.getElementById('xsec');if(x)x.scrollIntoView({behavior:'smooth',block:'start'});return}
   const p=S.page;
   if(b.dataset.s!=null){S.tries[p][S.st[p]].push(+b.dataset.s);return render()}
+  if(b.dataset.sc!=null){S.sort.sel=+b.dataset.sc;S.sort.fb='';return render()}
+  if(b.dataset.bin){const z=S.sort,st=UIT[p][S.st[p]],it=st.sort[z.sel];
+    if(it[1]===b.dataset.bin){z.placed[z.sel]=b.dataset.bin;z.ok=true;z.fb=sortDone(st)?'Alles goed gesorteerd!':'Goed!'}
+    else{z.ok=false;z.fb=it[1]==='lang'?`“${it[0]}” was al een tijdje bezig: dat is lang.`:`“${it[0]}” gebeurde in één keer: dat is kort.`}
+    z.sel=null;return render()}
   if(b.id==='prev'){S.st[p]--;render();return window.scrollTo(0,0)}
   if(b.id==='nexts'){if(S.st[p]<UIT[p].length-1){S.st[p]++;render();window.scrollTo(0,0)}else go(p+1);return}
-  if(b.dataset.w){const f=b.closest('form');check(+f.dataset.k,+f.dataset.i,[b.dataset.w])}});
+  if(b.dataset.w){const f=b.closest('form');check(f.dataset.l,+f.dataset.i,[b.dataset.w])}});
 app.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target.closest('form.q');if(!f)return;
-  const k=+f.dataset.k,i=+f.dataset.i;if(S.parts[k][i].done)return;
+  const l=f.dataset.l,i=+f.dataset.i;if(S.L[l][i].done)return;
   const ins=[...f.querySelectorAll('input.gap')];if(!ins.length)return;
   const empty=ins.find(x=>!x.value.trim());if(empty){empty.focus();return}
-  check(k,i,ins.map(x=>x.value))});
+  check(l,i,ins.map(x=>x.value))});
 render();
 }
 </script>
