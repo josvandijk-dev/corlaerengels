@@ -115,6 +115,8 @@ svg.clk{touch-action:none;user-select:none}
 .mark{font-size:52px;font-weight:800;line-height:1;color:var(--ok)}
 .fail .mark{color:var(--bad)}
 .grade ul{margin:4px 0 0;padding-left:1.2em}.grade li{margin-bottom:4px}
+.mark{display:flex;align-items:center;white-space:nowrap;flex:none}.dys{display:inline-flex;flex-direction:column;align-items:center;margin-left:10px;font-size:20px;font-weight:800;color:#6b3fd4;line-height:1;vertical-align:middle}.dys small{font-size:11px;font-weight:600;margin-top:3px}
+.sp{display:inline-block;font-size:12px;font-weight:600;background:#efe8ff;color:#6b3fd4;border-radius:99px;padding:1px 8px;margin-left:4px}
 .wait{color:var(--mute);font-weight:600;margin:0}
 .res{background:var(--card);border-radius:18px;padding:8px 20px;margin:18px 0}
 .rrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
@@ -262,16 +264,28 @@ function checkTyped(raw,h,m){
   else if(/minute\b|minuts|minits/.test(body))msg='Schrijf minutes goed (met -s), of laat het weg.';
   return{ok:false,msg}}
 
+/* dyslexie: een fout die alleen een spelfout is (geen ander woord, geen andere betekenis) telt half */
+function osa(a,b){const d=[];for(let i=0;i<=a.length;i++)d[i]=[i];for(let j=0;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+const VOC=new Set([...NUM,'twenty','past','to','half','quarter','a','minutes',"o'clock",'it','is',"it's"]);
+const closeTok=(t,e)=>t===e||(!VOC.has(t)&&osa(t,e)<=(e.length<=4?1:2));
+function spellOnly(raw,h,m){
+  const toks=norm(raw).replace(/\bo clock\b/g,'oclock').split(' ');
+  for(const pre of [["it's"],['it','is']])for(const b of accepted(h,m)){const q=[...pre,...b.split(' ')];
+    if(q.length===toks.length&&q.every((e,i)=>closeTok(toks[i],e)))return true}
+  return false}
+
 /* ---------- cijfers ---------- */
 const grade=sc=>Math.round((1+9*sc/15)*10)/10;
 const fmt=g=>g.toFixed(1).replace('.',',');
 const verdict=g=>g>=9?'Uitstekend!':g>=7.5?'Goed gedaan!':g>=5.5?'Voldoende, je bent op de goede weg.':'Nog niet voldoende. Lees de uitleg nog eens en probeer het opnieuw.';
 function gradeBox(p){
-  const items=S.parts[p-1],sc=items.filter(x=>x.ok).length,g=grade(sc),weak={};
+  const items=S.parts[p-1],sc=items.filter(x=>x.ok).length,g=grade(sc),weak={},sp=items.filter(x=>x.sp).length;
   items.forEach(x=>{if(!x.ok)weak[x.c]=(weak[x.c]||0)+1});
   const w=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,3);
   const pre=p===2?items.filter(x=>x.pre).length:0;
-  return `<div class="grade ${g>=5.5?'':'fail'}"><div class="mark">${fmt(g)}</div><div><h3>${verdict(g)}</h3><p>Je had ${sc} van de 15 goed.</p>
+  return `<div class="grade ${g>=5.5?'':'fail'}"><div class="mark">${fmt(g)}${p===2?`<span class="dys">${fmt(grade(sc+sp/2))}<small>dyslexie</small></span>`:''}</div><div><h3>${verdict(g)}</h3><p>Je had ${sc} van de 15 goed.${p===2?` Spelfouten: ${sp}. Bij dyslexie telt een spelfout half.`:''}</p>
 ${pre?`<p><b>Let op:</b> ${pre}× begon je zin niet met It is of It's.</p>`:''}
 ${w.length?`<p>Oefen nog even met:</p><ul>${w.map(([c,n])=>`<li><b>${CN[c]}</b> (${n}× fout): ${TIP[c]}</li>`).join('')}</ul>`:'<p>Alles goed! Dit onderdeel beheers je helemaal.</p>'}</div></div>`}
 
@@ -321,7 +335,7 @@ function footer(p){
   return `${all?gradeBox(p):`<p class="wait">Nog ${left} ${left===1?'opgave':'opgaven'} te gaan.</p>`}<button class="btn" data-go="${p+2}" ${all?'':'disabled'}>Volgende</button>`}
 function card(p,i){
   const it=S.parts[p-1][i],st=it.done?(it.ok?'isok':'isbad'):'';
-  const fb=it.done?`<p class="fb ${it.ok?'ok':'bad'}">${it.ok?'✓ Goed!':'✗ '+esc(it.fb)}${it.ok?'':`<small>Goed antwoord: ${say(it.h,it.m)}</small>`}</p>`:'';
+  const fb=it.done?`<p class="fb ${it.ok?'ok':'bad'}">${it.ok?'✓ Goed!':'✗ '+esc(it.fb)+(it.sp?' <span class="sp">spelfout</span>':'')}${it.ok?'':`<small>Goed antwoord: ${say(it.h,it.m)}</small>`}</p>`:'';
   let body='';
   if(p===1)body=`<div class="pic">${it.d?digital(it.h,it.m):clock(it.h,it.m)}</div><div class="opts">${it.opts.map((o,k)=>{
       const cls=it.done?(o.h===it.h&&o.m===it.m?'ok':k===it.pick?'bad':''):'';return `<button class="opt ${cls}" data-o="${k}" ${it.done?'disabled':''}>${esc(o.t)}</button>`}).join('')}</div>`;
@@ -336,11 +350,13 @@ function upd(p,i){document.getElementById(`q${p}-${i}`).outerHTML=card(p,i);docu
 
 function result(){
   const gs=[1,2,3].map(p=>{const it=S.parts[p-1];return it.every(x=>x.done)?grade(it.filter(x=>x.ok).length):null});
+  const gd=[1,2,3].map(p=>{const it=S.parts[p-1];return it.every(x=>x.done)?grade(it.filter(x=>x.ok).length+it.filter(x=>x.sp).length/2):null});
+  const vd=gd.filter(g=>g!=null),avgd=vd.length?Math.round(vd.reduce((a,b)=>a+b,0)/vd.length*10)/10:null;
   const v=gs.filter(g=>g!=null),avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null;
   const d=new Date();
   return `<section class="band"><div class="wrap narrow"><h1>Goed gewerkt${S.name?', '+esc(S.name):''}!</h1><p>Laat dit scherm aan je docent zien. Gemaakt op ${d.toLocaleDateString('nl-NL')} om ${d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}.</p>
-<div class="res">${['Kies de goede tijd','Typ de tijd','Zet de klok goed'].map((t,i)=>`<div class="rrow"><span>Deel ${i+1} · ${t}</span><b>${gs[i]!=null?fmt(gs[i]):'–'}</b></div>`).join('')}
-<div class="rrow tot"><span>Gemiddeld</span><b>${avg!=null?fmt(avg):'–'}</b></div></div>
+<div class="res">${['Kies de goede tijd','Typ de tijd','Zet de klok goed'].map((t,i)=>`<div class="rrow"><span>Deel ${i+1} · ${t}</span><b>${gs[i]!=null?fmt(gs[i]):'–'}${gd[i]!=null?`<span class="dys">${fmt(gd[i])}<small>dyslexie</small></span>`:''}</b></div>`).join('')}
+<div class="rrow tot"><span>Gemiddeld</span><b>${avg!=null?fmt(avg):'–'}${avgd!=null?`<span class="dys">${fmt(avgd)}<small>dyslexie</small></span>`:''}</b></div></div>
 <p><b>${avg!=null?verdict(avg):''}</b></p>
 <div class="foot"><button class="btn ghost" data-go="1">Uitleg nog eens</button><button class="btn" id="again">Opnieuw met nieuwe opgaven</button></div></div></section>`}
 
@@ -380,7 +396,7 @@ app.addEventListener('submit',e=>{
   const i=+c.dataset.i,it=S.parts[1][i],val=c.querySelector('input').value;
   if(!val.trim()){c.querySelector('input').focus();return}
   const r=checkTyped(val,it.h,it.m);
-  it.ans=val;it.done=true;it.ok=r.ok;it.fb=r.msg||'';it.pre=!!r.pre;upd(2,i);
+  it.ans=val;it.done=true;it.ok=r.ok;it.fb=r.msg||'';it.pre=!!r.pre;it.sp=!r.ok&&spellOnly(val,it.h,it.m);upd(2,i);
   const nx=S.parts[1].findIndex((x,k)=>k>i&&!x.done);if(nx>=0)document.querySelector(`#q2-${nx} input`).focus()});
 let drag=null;
 app.addEventListener('pointerdown',e=>{
