@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Docentenpagina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig overzicht voor de docent, zoals een cijferlijst
+   IDEA: de cijferlijst uit je map: per leerling een rij, per oefening de cijfers
+   PICTURE: de tabel zelf, met kerncijfers erboven en de lastigste foutsoorten als balken
+   COLOUR and TYPE: schoolblauw kop, wit papier, paars voor dyslexiecijfers; Lexend
+   LAYOUT: kop, filters, drie kerncijfers, foutsoorten, tabel */
+:root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--ink:#151826;--mute:#596079;--blue:#1f4fd8;--yellow:#ffc93c;--line:#dde2ee;--ok:#127a4b;--bad:#c42b32;--dys:#6b3fd4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.head{background:var(--blue);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px)}
+.in{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.05;margin:0}
+.head a{color:#fff;font-weight:600;font-size:14px}
+main{padding:24px max(5vw,16px) 56px}
+.wrap{max-width:1200px;margin:auto}
+.msg{background:var(--card);border-radius:18px;padding:24px;max-width:620px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:18px}
+.filters label{display:flex;flex-direction:column;font-weight:600;font-size:14px;gap:4px}
+select,input{font:16px Lexend,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:46px}
+.btn{font:600 15px Lexend,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:46px;background:var(--blue);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:16px;padding:14px 18px}.kpi b{display:block;font-size:32px;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.card h2{font-size:20px;margin:0 0 10px}
+.bar{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--bad)}
+.bar em{font-style:normal;text-align:right;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;cursor:pointer;user-select:none}th[aria-sort]{color:var(--ink)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lo{color:var(--bad);font-weight:700}.dy{color:var(--dys);font-weight:700;font-size:13px;margin-left:4px}
+.bz{font-size:12px;color:var(--mute)}
+.mute{color:var(--mute)}
+.ce-login{display:flex}
+</style>
+<script type="module" src="/js/login.js"></script>
+</head>
+<body>
+<header class="head"><div class="in"><div><h1>Docentenpagina</h1><a href="/">← Naar de oefeningen</a></div></div></header>
+<main><div class="wrap" id="app"><div class="msg">Even laden …</div></div></main>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=g=>g==null?'–':Number(g).toFixed(1).replace('.',',');
+const dt=d=>d?d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):'';
+let ALL=null,F={klas:'',oef:'',zoek:''},SORT={k:'klas',d:1};
+
+async function start(){
+  const CE=window.CE;if(!CE||!CE.loaded)return;
+  if(!CE.user){app.innerHTML='<div class="msg"><h2>Log in als docent</h2><p>Log rechtsboven in met je docentaccount van school. Alleen dat account kan deze pagina zien.</p><button class="btn" data-ce="in">Inloggen met Google</button></div>';return}
+  if(!CE.isTeacher){app.innerHTML='<div class="msg"><h2>Alleen voor docenten</h2><p>Deze pagina is alleen voor docenten. Je eigen resultaten zie je op de <a href="/">startpagina</a> onder "Mijn resultaten".</p></div>';return}
+  app.innerHTML='<div class="msg">Resultaten laden …</div>';
+  try{ALL=await CE.allResults();render()}
+  catch(e){app.innerHTML='<div class="msg"><h2>Laden lukte niet</h2><p>De resultaten konden niet geladen worden. Staan de beveiligingsregels in Firebase goed? ('+esc(e.code||e.message)+')</p></div>'}}
+window.addEventListener('ce-change',start);
+if(window.CE&&window.CE.loaded)start();
+
+/* één rij per leerling per oefening: laatste poging, beste poging, aantal pogingen */
+function rows(){
+  const g={};
+  ALL.filter(r=>(!F.klas||r.klas===F.klas)&&(!F.oef||r.oefening===F.oef)&&(!F.zoek||(r.naam||'').toLowerCase().includes(F.zoek)||(r.email||'').includes(F.zoek)))
+     .forEach(r=>{const k=r.uid+'|'+r.oefening;(g[k]=g[k]||[]).push(r)});
+  return Object.values(g).map(list=>{
+    list.sort((a,b)=>(b.t||0)-(a.t||0));const last=list[0],klaar=list.filter(x=>x.klaar);
+    const best=klaar.reduce((m,x)=>x.gem!=null&&(m==null||x.gem>m.gem)?x:m,null);
+    return{naam:last.naam,email:last.email,klas:last.klas,titel:last.titel,oef:last.oefening,n:list.length,last,best,t:last.t}})}
+function render(){
+  const klassen=[...new Set(ALL.map(r=>r.klas).filter(Boolean))].sort();
+  const oefs=[...new Map(ALL.map(r=>[r.oefening,r.titel])).entries()];
+  const R=rows();
+  const key={naam:r=>r.naam||'',klas:r=>(r.klas||'')+' '+(r.naam||''),oef:r=>r.titel||'',n:r=>r.n,gem:r=>r.last.gem??-1,best:r=>r.best?r.best.gem:-1,t:r=>+(r.t||0)}[SORT.k];
+  R.sort((a,b)=>{const x=key(a),y=key(b);return(x>y?1:x<y?-1:0)*SORT.d});
+  const leerl=new Set(R.map(r=>r.email)).size,pog=R.reduce((a,r)=>a+r.n,0);
+  const gems=R.map(r=>r.last.gem).filter(g=>g!=null),gemAll=gems.length?gems.reduce((a,b)=>a+b,0)/gems.length:null;
+  const fout={};R.forEach(r=>(r.last.fouten||[]).forEach(x=>fout[x.s]=(fout[x.s]||0)+x.n));
+  const top=Object.entries(fout).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
+  const th=(k,l)=>`<th data-sort="${k}" ${SORT.k===k?`aria-sort="${SORT.d>0?'ascending':'descending'}"`:''}>${l}${SORT.k===k?(SORT.d>0?' ▲':' ▼'):''}</th>`;
+  const cijf=(r,i)=>{const g=(r.last.cijfers||[])[i],d=(r.last.dys||[])[i];return `<td class="n ${g!=null&&g<5.5?'lo':''}">${f(g)}${d!=null&&g!=null&&d!==g?`<span class="dy">${f(d)}</span>`:''}</td>`};
+  app.innerHTML=`<div class="filters">
+<label>Klas<select id="fk"><option value="">Alle klassen</option>${klassen.map(k=>`<option ${k===F.klas?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
+<label>Oefening<select id="fo"><option value="">Alle oefeningen</option>${oefs.map(([k,t])=>`<option value="${esc(k)}" ${k===F.oef?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+<label>Zoek leerling<input id="fz" value="${esc(F.zoek)}" placeholder="Naam of e-mail"></label>
+<button class="btn ghost" id="copy">Kopieer tabel (voor Excel of Sheets)</button><button class="btn ghost" id="reload">Vernieuwen</button></div>
+<div class="kpis"><div class="kpi"><b>${leerl}</b><span>leerlingen</span></div><div class="kpi"><b>${pog}</b><span>pogingen</span></div><div class="kpi"><b>${gemAll!=null?f(Math.round(gemAll*10)/10):'–'}</b><span>gemiddeld cijfer (laatste poging)</span></div></div>
+${top.length?`<div class="card"><h2>Meest gemaakte fouten${F.klas?' in '+esc(F.klas):''}</h2>${top.map(([s,n])=>`<div class="bar"><span>${esc(s)}</span><i style="width:${Math.max(4,n/mx*100)}%"></i><em>${n}</em></div>`).join('')}<p class="mute" style="margin:8px 0 0;font-size:14px">Opgeteld over de laatste poging van elke leerling.</p></div>`:''}
+<div class="card"><h2>Cijfers per leerling</h2>${R.length?`<p class="mute" style="margin:0 0 8px;font-size:14px">Laatste poging per leerling. Paars = dyslexiecijfer (alleen als het anders is). Klik op een kop om te sorteren.</p><div class="scroll"><table><thead><tr>${th('naam','Leerling')}${th('klas','Klas')}${th('oef','Oefening')}<th>Deel 1</th><th>Deel 2</th><th>Deel 3</th>${th('gem','Gemiddeld')}${th('best','Beste')}${th('n','Pogingen')}${th('t','Laatst')}</tr></thead><tbody>
+${R.map(r=>`<tr><td>${esc(r.naam)}</td><td>${esc(r.klas)}</td><td>${esc(r.titel)}${r.last.klaar?'':' <span class="bz">(bezig)</span>'}</td>${cijf(r,0)}${cijf(r,1)}${cijf(r,2)}<td class="n ${r.last.gem!=null&&r.last.gem<5.5?'lo':''}"><b>${f(r.last.gem)}</b>${r.last.gemDys!=null&&r.last.gem!=null&&r.last.gemDys!==r.last.gem?`<span class="dy">${f(r.last.gemDys)}</span>`:''}</td><td class="n">${r.best?f(r.best.gem):'–'}</td><td class="n">${r.n}</td><td>${dt(r.t)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">Nog geen resultaten'+(F.klas||F.oef||F.zoek?' voor deze selectie':'')+'.</p>'}</div>`;
+  app._rows=R}
+function tsv(){return [['Leerling','E-mail','Klas','Oefening','Deel 1','Deel 2','Deel 3','Gemiddeld','Gemiddeld dyslexie','Beste','Pogingen','Laatst'].join('\t'),
+  ...app._rows.map(r=>[r.naam,r.email,r.klas,r.titel,...[0,1,2].map(i=>f((r.last.cijfers||[])[i])),f(r.last.gem),f(r.last.gemDys),r.best?f(r.best.gem):'',r.n,r.t?r.t.toLocaleDateString('nl-NL'):''].join('\t'))].join('\n')}
+app.addEventListener('change',e=>{if(e.target.id==='fk'){F.klas=e.target.value;render()}if(e.target.id==='fo'){F.oef=e.target.value;render()}});
+app.addEventListener('input',e=>{if(e.target.id==='fz'){F.zoek=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const z=document.getElementById('fz');z.focus();z.setSelectionRange(pos,pos)}});
+app.addEventListener('click',async e=>{
+  const th=e.target.closest('th[data-sort]');if(th){const k=th.dataset.sort;SORT=SORT.k===k?{k,d:-SORT.d}:{k,d:k==='gem'||k==='best'||k==='t'||k==='n'?-1:1};return render()}
+  if(e.target.id==='reload'){start();return}
+  if(e.target.id==='copy'){const b=e.target;try{await navigator.clipboard.writeText(tsv());b.textContent='Gekopieerd! Plak in Excel of Sheets'}catch(err){b.textContent='Kopiëren lukte niet'}}});
+}
+</script>
+</body>
+</html>

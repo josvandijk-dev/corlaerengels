@@ -107,6 +107,8 @@ input[type=text]{font:16px Lexend,sans-serif;padding:10px 12px;border-radius:12p
 .bin span{border-radius:8px;padding:3px 8px;color:#fff;font-weight:600}.bl span{background:var(--blue)}.bk span{background:var(--red)}
 @media(max-width:520px){.bins{grid-template-columns:minmax(0,1fr)}.bin{min-height:110px}}
 @media(max-width:600px){.top{position:static}}
+.loginhint{font-size:15px;margin:14px 0 0;opacity:.95}
+.savemsg{font-weight:600;color:var(--mute)}
 .wait{color:var(--mute);font-weight:600;margin:0}
 .res{background:var(--card);border-radius:18px;padding:8px 20px;margin:18px 0}
 .rrow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
@@ -114,6 +116,7 @@ input[type=text]{font:16px Lexend,sans-serif;padding:10px 12px;border-radius:12p
 @media(max-width:760px){.hero .wrap,.lesson{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr)}.sent{font-size:17px}}
 </style>
 <script src="../../js/hulp.js"></script>
+<script type="module" src="/js/login.js"></script>
 </head>
 <body>
 <header class="top"><div class="in"><div class="logo">What were you doing?</div><a class="home" href="../">← Alle oefeningen bk2</a><nav class="nav" id="nav"></nav><button class="aa" data-dysview aria-pressed="false" title="Dyslexie-weergave: meer ruimte tussen letters en regels">Aa</button></div></header>
@@ -330,7 +333,7 @@ function herhaling(){
 let PREV=H.store.get(KEY+'_cijfer',null);
 let S={name:''};
 function reset(keep){
-  S={name:S.name,page:keep?2:0,reached:keep?S.reached:0,st:keep?S.st:{1:0,3:0},tries:keep?S.tries:{1:U1.map(()=>[]),3:U2.map(()=>[])},
+  S={aid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:S.name,page:keep?2:0,reached:keep?S.reached:0,st:keep?S.st:{1:0,3:0},tries:keep?S.tries:{1:U1.map(()=>[]),3:U2.map(()=>[])},
      sort:keep?S.sort:null,saved:false,L:{p0:mk(D1),p1:mk(D2),p2:mk(D3),x0:[],x1:[],x2:[],h:keep?S.L.h:herhaling()}}}
 reset(false);
 
@@ -346,7 +349,7 @@ function start(){
   return `<section class="band hero"><div class="wrap"><div><h1>What were you doing?</h1>
 <p>Oefen de past continuous en de past simple, en leer ze samen te gebruiken in één zin. Elke uitleg is kort, met een vraag na elke stap. Voor elk deel krijg je een cijfer.</p>
 <label for="nm">Je naam</label><div class="row"><input type="text" id="nm" autocomplete="off" value="${esc(S.name)}" placeholder="Voornaam"><button class="btn yel" data-go="1">Start de uitleg</button></div>
-<ol class="plan"><li><b>Uitleg 1</b>Past continuous</li><li><b>Deel 1</b>15 opgaven past continuous</li><li><b>Uitleg 2</b>Past simple, en de twee samen</li><li><b>Deel 2 en 3</b>Twee keer 15 zinnen: lang en kort</li></ol></div>
+<ol class="plan"><li><b>Uitleg 1</b>Past continuous</li><li><b>Deel 1</b>15 opgaven past continuous</li><li><b>Uitleg 2</b>Past simple, en de twee samen</li><li><b>Deel 2 en 3</b>Twee keer 15 zinnen: lang en kort</li></ol>${loginLine()}</div>
 <div><div class="tl">${timeline('I was taking a photo','I bumped my head',.55)}${legend}</div></div></div></section>
 ${h.length?`<section class="band herh"><div class="wrap" style="max-width:900px"><h2>Even herhalen</h2><p class="mute">Vorige keer vond je dit lastig: ${[...new Set(h.map(x=>CN[x.c]))].join(', ')}. Eerst drie zinnen om op te warmen. Ze tellen niet mee.</p>
 <div class="list">${h.map((_,i)=>card('h',i)).join('')}</div><p class="xsum" id="sum-h">${sumTxt('h')}</p></div></section>`:''}`}
@@ -424,7 +427,7 @@ function card(l,i){
   return `<form class="q ${st}" id="q-${l}-${i}" data-l="${l}" data-i="${i}"><div class="qn">${d?(allOk(it)?'✓':'✗'):i+1}</div><div><div class="qrow"><p class="sent">${h}</p>${spk}</div>${act}${fb}</div></form>`}
 function upd(l,i){
   const el=document.getElementById(`q-${l}-${i}`);if(el)el.outerHTML=card(l,i);
-  if(l[0]==='p'){const k=+l[1];document.getElementById('foot').innerHTML=footer(k);document.getElementById('count').textContent=countTxt(k)}
+  if(l[0]==='p'){const k=+l[1];document.getElementById('foot').innerHTML=footer(k);document.getElementById('count').textContent=countTxt(k);if(S.L[l].every(x=>x.done))sync()}
   const s=document.getElementById('sum-'+l);if(s)s.textContent=sumTxt(l)}
 
 /* ---------- cijfers ---------- */
@@ -452,12 +455,33 @@ function copyText(){
 function result(){
   const {gs,gd,avg,avgd}=scores(),d=new Date(),all=gs.every(g=>g!=null);
   if(all&&!S.saved){S.saved=true;H.store.set(KEY+'_cijfer',{avg,avgd,t:Date.now()})}
+  setTimeout(sync,0);
   const prev=PREV&&avg!=null?`<p class="prog">Vorige keer had je gemiddeld een <b>${fmt(PREV.avg)}</b>. Nu een <b>${fmt(avg)}</b>${avg>PREV.avg?`: <b class="up">${fmt(Math.round((avg-PREV.avg)*10)/10)} punt hoger</b>. Goed bezig!`:avg<PREV.avg?'. Kijk nog even naar de tips bij elk deel.':'. Precies hetzelfde.'}</p>`:'';
   return `<section class="band"><div class="wrap narrow"><h1>Goed gewerkt${S.name?', '+esc(S.name):''}!</h1><p>Laat dit scherm aan je docent zien, of kopieer je resultaat. Gemaakt op ${d.toLocaleDateString('nl-NL')} om ${d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}.</p>
 <div class="res">${NAMEN.map((t,i)=>`<div class="rrow"><span>Deel ${i+1} · ${t}</span><b>${gs[i]!=null?fmt(gs[i]):'–'}${gd[i]!=null?`<span class="dys">${fmt(gd[i])}<small>dyslexie</small></span>`:''}</b></div>`).join('')}
 <div class="rrow tot"><span>Gemiddeld</span><b>${avg!=null?fmt(avg):'–'}${avgd!=null?`<span class="dys">${fmt(avgd)}<small>dyslexie</small></span>`:''}</b></div></div>
-${prev}<p><b>${avg!=null?verdict(avg):''}</b></p>
+${prev}<p><b>${avg!=null?verdict(avg):''}</b></p><p class="savemsg" id="savemsg"></p>
 <div class="foot"><button class="btn ghost" data-go="1">Uitleg nog eens</button><div class="row"><button class="btn ghost" id="copy">Kopieer je resultaat</button><button class="btn" id="again">Opnieuw oefenen</button></div></div></div></section>`}
+
+
+/* ---------- bewaren in je account (alleen als je bent ingelogd) ---------- */
+function payload(){
+  const {gs,gd,avg,avgd}=scores(),f={};
+  [...S.L.p0,...S.L.p1,...S.L.p2].forEach(it=>it.cats.forEach(c=>f[CN[c]]=(f[CN[c]]||0)+1));
+  return {oefening:'past-continuous',titel:'What were you doing?',jaar:'bk2',cijfers:gs,dys:gd,gem:avg,gemDys:avgd,
+    fouten:Object.entries(f).map(([s,n])=>({s,n})),klaar:gs.every(g=>g!=null)}}
+const ce=()=>window.CE&&window.CE.user&&!window.CE.isTeacher?window.CE:null;
+function sync(){
+  const c=ce(),m=document.getElementById('savemsg');if(!c){if(m)m.textContent=window.CE&&window.CE.isTeacher?'Je bent ingelogd als docent: er wordt niets bewaard.':'Niet bewaard. Log in met Google om je cijfers te bewaren.';return}
+  if(m)m.textContent='Bezig met bewaren …';
+  c.saveAttempt(S.aid,payload()).then(ok=>{const m2=document.getElementById('savemsg');if(m2)m2.textContent=ok?'✓ Bewaard in je account. Je docent kan dit zien.':'Bewaren lukte niet. Maak voor de zekerheid een screenshot.'})}
+const loginLine=()=>{const c=window.CE;if(!c||!c.loaded)return '';
+  if(c.isTeacher)return '<p class="loginhint">Je bent ingelogd als docent. Je cijfers worden niet bewaard.</p>';
+  return c.user?`<p class="loginhint">✓ Ingelogd als ${esc(c.naam)}${c.profile&&c.profile.klas?' ('+esc(c.profile.klas)+')':''}. Je cijfers worden bewaard.</p>`:'<p class="loginhint">Log rechtsboven in met Google, dan worden je cijfers bewaard. Dat hoeft niet: je kunt ook zo oefenen.</p>'};
+window.addEventListener('ce-change',()=>{const c=window.CE;
+  if(c&&c.user&&!c.isTeacher&&!S.name){S.name=c.voornaam}
+  if(S.page===0)render();
+  if(S.page===PAGES.length-1)sync()});
 
 /* ---------- events ---------- */
 function check(l,i,answers){

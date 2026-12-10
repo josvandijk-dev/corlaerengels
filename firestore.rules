@@ -1,0 +1,39 @@
+rules_version = '2';
+// Beveiligingsregels voor de oefensite Engels (Firebase-project corlaer-bbad2).
+// Plakken in: Firebase → Firestore Database → tabblad Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ingelogd() { return request.auth != null; }
+    function mail() { return request.auth.token.email.lower(); }
+    function school() {
+      return ingelogd() && request.auth.token.email_verified == true
+        && mail().matches('.*@corlaercollege[.]nl$');
+    }
+    function docent() {
+      return ingelogd() && request.auth.token.email_verified == true
+        && mail() in ['jvandijk@corlaercollege.nl'];
+    }
+
+    // Profiel van een leerling (naam, e-mail, klas): alleen de leerling zelf en de docent.
+    match /users/{uid} {
+      allow read: if (school() && request.auth.uid == uid) || docent();
+      allow create, update: if school() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['naam', 'email', 'klas', 't'])
+        && request.resource.data.email == mail()
+        && request.resource.data.klas is string && request.resource.data.klas.size() <= 8;
+      allow delete: if docent();
+    }
+
+    // Resultaten: een leerling leest en schrijft alleen zijn eigen pogingen; de docent leest alles.
+    match /results/{id} {
+      allow read: if (school() && resource.data.uid == request.auth.uid) || docent();
+      allow create: if school() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == mail();
+      allow update: if school() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == mail();
+      allow delete: if docent();
+    }
+  }
+}

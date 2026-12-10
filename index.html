@@ -36,7 +36,14 @@ main{padding:28px max(5vw,16px) 56px}
 .go{font-weight:600;color:var(--blue)}
 .note{max-width:1100px;margin:22px auto 0;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+.mijn{max-width:1100px;margin:36px auto 0;background:var(--card);border-radius:20px;padding:20px 22px}
+.mijn h2{font-size:22px;margin:0 0 6px}.mute{color:var(--mute)}
+.scroll{overflow-x:auto}.mijn table{border-collapse:collapse;width:100%;font-size:15px}
+.mijn th,.mijn td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mijn th{color:var(--mute);font-weight:600}.dy{color:#6b3fd4;font-weight:700}
+.docent{max-width:1100px;margin:28px auto 0;font-size:14px}.docent a{color:var(--mute)}
 </style>
+<script type="module" src="/js/login.js"></script>
 </head>
 <body>
 <header class="head"><div class="in">
@@ -47,6 +54,8 @@ main{padding:28px max(5vw,16px) 56px}
 <main>
 <div id="grid" class="groups"></div>
 <p class="note">Nieuwe oefeningen verschijnen hier vanzelf.</p>
+<section id="mijn" class="mijn" hidden></section>
+<p class="docent"><a href="/docent/">Docentenpagina</a></p>
 </main>
 <script>
 {
@@ -65,6 +74,25 @@ const alleen=document.body.dataset.jaar||'';
 const jaren=alleen?[alleen]:Object.keys(JAREN);
 const kaart=o=>`<a class="card" href="/${esc(o.pad)}"><div class="pic">${PICS[o.pic]||''}</div><div class="body"><h2>${esc(o.titel)}</h2><p>${esc(o.tekst)}</p><span class="go">Start →</span></div></a>`;
 document.getElementById('grid').innerHTML=jaren.map(j=>{const l=OEF.filter(o=>o.jaar===j);if(!l.length)return '';return `${alleen?'':`<h2 class="jaar"><a href="/${j}/">${JAREN[j]}</a></h2>`}<div class="grid">${l.map(kaart).join('')}</div>`}).join('');
+}
+</script>
+<script>
+{
+/* Mijn resultaten: alleen zichtbaar als een leerling is ingelogd */
+const box=document.getElementById('mijn');
+const f=g=>g==null?'–':Number(g).toFixed(1).replace('.',',');
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cel=(g,d)=>`${f(g)}${g!=null&&d!=null&&d!==g?` <small class="dy">${f(d)}</small>`:''}`;
+async function show(){
+  const CE=window.CE;
+  if(!CE||!CE.user||CE.isTeacher){box.hidden=true;return}
+  box.hidden=false;box.innerHTML='<h2>Mijn resultaten</h2><p class="mute">Even laden …</p>';
+  try{
+    const r=await CE.myResults();
+    box.innerHTML=`<h2>Mijn resultaten</h2>`+(r.length?`<p class="mute">Het paarse cijfer is je dyslexiecijfer (spelfouten tellen half), als dat anders is.</p><div class="scroll"><table><thead><tr><th>Datum</th><th>Oefening</th><th>Deel 1</th><th>Deel 2</th><th>Deel 3</th><th>Gemiddeld</th></tr></thead><tbody>${r.slice(0,20).map(x=>`<tr><td>${x.t?x.t.toLocaleDateString('nl-NL'):''}</td><td>${e(x.titel)}${x.klaar?'':' <small class="mute">(nog bezig)</small>'}</td>${[0,1,2].map(i=>`<td>${cel((x.cijfers||[])[i],(x.dys||[])[i])}</td>`).join('')}<td><b>${cel(x.gem,x.gemDys)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">Nog niets bewaard. Maak een deel van een oefening af, dan zie je hier je cijfers.</p>');
+  }catch(err){box.innerHTML='<h2>Mijn resultaten</h2><p class="mute">Je resultaten konden nu niet geladen worden. Probeer het later nog eens.</p>'}}
+window.addEventListener('ce-change',show);
+if(window.CE&&window.CE.loaded)show();
 }
 </script>
 </body>

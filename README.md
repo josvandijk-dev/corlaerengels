@@ -16,3 +16,9 @@ In elke oefening:
 - voortgang: vergelijking met het vorige gemiddelde, en "Kopieer je resultaat"
 
 Nieuwe oefening: een nieuwe map met een `index.html` en `<script src=".../js/hulp.js">`, en een regel erbij in de lijst `OEF` in `index.html`, `bk1/index.html` en `bk2/index.html`.
+
+## Inloggen en resultaten (Firebase-project corlaer-bbad2)
+- `js/login.js`: inloggen met Google (alleen @corlaercollege.nl), klas kiezen, pogingen bewaren in Firestore
+- `docent/`: docentenpagina, alleen voor de accounts in `DOCENTEN` (login.js) en in `firestore.rules`
+- `firestore.rules`: beveiligingsregels; plakken in Firebase → Firestore → Rules → Publish
+- Nieuwe docent toevoegen: e-mailadres in `DOCENTEN` in login.js én in de lijst in firestore.rules
